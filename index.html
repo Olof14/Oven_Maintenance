@@ -1,0 +1,1870 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OVEN Maintenance Calendar</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+:root{
+  --bg:#f5f6fa;--surface:#ffffff;--surface2:#f0f2f8;--border:#dde1ef;
+  --accent:#2563eb;--text:#1e2340;--muted:#6b7280;
+  --c1m:#2563eb;--c2m:#0891b2;--c3m:#7c3aed;--c4m:#db2777;--c6m:#059669;--csp:#d97706;
+  --ok:#059669;--ng:#dc2626;--chg:#d97706;--radius:12px;
+}
+body.dark{
+  --bg:#0f1117;--surface:#181c27;--surface2:#1e2335;--border:#2a3050;
+  --accent:#4f8ef7;--text:#e8ecf4;--muted:#7a8aaa;
+  --c1m:#4f8ef7;--c2m:#22d3ee;--c3m:#a78bfa;--c4m:#f472b6;--c6m:#4fcfa0;--csp:#f7c94f;
+  --ok:#4fcfa0;--ng:#f75f5f;--chg:#f7a24f;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'IBM Plex Sans Thai',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+header{background:var(--surface);border-bottom:1px solid var(--border);padding:5px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;position:sticky;top:0;z-index:50;}
+.hdr-left{display:flex;align-items:center;gap:10px;}
+.hdr-logo{width:40px;height:40px;object-fit:contain;flex-shrink:0;}
+.logo-title{font-size:11px;font-weight:700;line-height:1.5;}
+.logo-sub{font-size:9px;color:var(--muted);}
+.nav-month{display:flex;align-items:center;gap:8px;}
+.nav-btn{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:4px 12px;border-radius:6px;cursor:pointer;font-size:15px;}
+.nav-btn:hover{background:var(--border);}
+.month-label{font-size:14px;font-weight:600;min-width:130px;text-align:center;font-family:'IBM Plex Mono',monospace;color:var(--accent);}
+.header-actions{display:flex;gap:8px;align-items:center;}
+.lang-switcher{display:flex;gap:4px;}
+.lang-btn{padding:4px 6px;border-radius:8px;border:2px solid var(--border);background:var(--surface2);cursor:pointer;transition:transform .1s,border-color .1s;line-height:1;display:flex;align-items:center;justify-content:center;}
+.lang-btn svg{width:24px;height:16px;display:block;border-radius:2px;}
+.lang-btn:hover{transform:scale(1.12);}
+.lang-btn.active{transform:scale(1.05);}
+.dd-btn.lang-btn{padding:4px 6px;border-radius:8px;width:34px;height:34px;justify-content:center;background:var(--surface2);}
+.dd-btn.lang-btn svg{width:22px;height:15px;border-radius:2px;}
+.icon-btn{background:var(--surface2);border:1px solid var(--border);color:var(--text);width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.icon-btn:hover{background:var(--border);transform:scale(1.05);}
+main{max-width:980px;margin:0 auto;padding:6px 10px 12px;}
+.top-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:6px;}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;}
+.tab{padding:5px 16px;border-radius:20px;font-size:11px;font-weight:700;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--muted);transition:all .15s;}
+.tab:hover{border-color:var(--accent);color:var(--accent);}
+.tab.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+.filter-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;position:relative;}
+.chip{padding:6px 14px;border-radius:18px;font-size:11px;font-weight:600;cursor:pointer;border:1.5px solid var(--border);background:var(--surface);color:var(--muted);transition:all .15s;}
+.chip:hover{border-color:var(--accent);}
+.chip.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+.done-task-row{background:var(--surface);border:1px solid var(--ok);border-radius:12px;padding:8px 12px;margin:6px 0;display:flex;align-items:center;gap:8px;opacity:.85;transition:opacity .15s,background .15s;}
+.done-task-row:hover{opacity:1;background:var(--surface2);}
+.dd-wrap{position:relative;}
+.dd-btn{display:flex;align-items:center;gap:5px;padding:5px 10px;border-radius:16px;font-size:11px;font-weight:700;cursor:pointer;border:1.5px solid var(--border);background:var(--surface);color:var(--muted);transition:all .15s;white-space:nowrap;}
+.dd-btn:hover{border-color:var(--accent);color:var(--accent);}
+.dd-btn.has-filter{border-color:var(--accent);background:rgba(37,99,235,.1);color:var(--accent);}
+.dd-btn svg{width:12px;height:12px;flex-shrink:0;}
+.dd-menu{display:none;position:absolute;top:calc(100% + 6px);left:0;background:var(--surface);border:1px solid var(--border);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.15);padding:6px;min-width:170px;z-index:80;}
+.dd-menu.open{display:block;}
+.dd-title{font-size:9px;color:var(--muted);font-weight:700;padding:5px 8px 3px;}
+.dd-opt{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:6px;cursor:pointer;font-size:12px;}
+.dd-opt:hover{background:var(--surface2);}
+.dd-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.dd-check{margin-left:auto;color:var(--accent);font-weight:700;}
+
+/* Dashboard */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px;}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px;text-align:left;box-shadow:none;transition:transform .15s,box-shadow .15s;}
+.stat-num.red{color:#dc2626;}.stat-num.orange{color:#ea580c;}.stat-num.yellow{color:#ca8a04;}.stat-num.green{color:#16a34a;}
+.stat-dot{margin:0 0 6px;}
+.stat-card:hover{transform:translateY(-2px);box-shadow:0 4px 20px rgba(0,0,0,.1);}
+.stat-card{border-left:4px solid transparent;}
+.stat-card.red{border-left-color:#dc2626;}
+.stat-card.orange{border-left-color:#ea580c;}
+.stat-card.yellow{border-left-color:#ca8a04;}
+.stat-card.green{border-left-color:#16a34a;}
+.stat-dot{width:20px;height:20px;border-radius:50%;margin:0 0 6px;box-shadow:none;}
+.dot-red{background:#dc2626;}.dot-orange{background:#ea580c;}.dot-yellow{background:#ca8a04;}.dot-green{background:#16a34a;}
+.stat-num{font-size:34px;font-weight:800;font-family:'IBM Plex Mono',monospace;line-height:1;}
+.stat-label{font-size:10.5px;color:var(--muted);margin-top:3px;line-height:1.4;}
+.summary-bar{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:11px 16px;display:flex;gap:16px;flex-wrap:wrap;margin-bottom:14px;font-size:11px;align-items:center;box-shadow:0 1px 3px rgba(0,0,0,.04);}
+.result-chip{display:inline-flex;align-items:center;gap:4px;padding:4px 12px;border-radius:14px;font-weight:600;background:var(--surface2);}
+.result-chip.ok{color:#16a34a;}
+.result-chip.ng{color:#dc2626;}
+.result-chip.chg{color:#ca8a04;}
+.month-display{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);margin:2px 0 8px;}
+.month-display b{color:var(--accent);font-weight:700;}
+.summary-bar b{font-weight:700;}
+.unit-subheader{display:flex;align-items:center;gap:6px;margin:10px 0 4px;padding:4px 0;border-bottom:1px dashed var(--border);}
+.unit-subbadge{color:#fff;font-size:9px;font-weight:800;padding:2px 10px;border-radius:10px;}
+.unit-subcount{font-size:10px;color:var(--muted);font-weight:600;}
+.unit-subcal{margin-left:auto;font-size:9px;padding:2px 8px;border-radius:8px;border:1px solid;background:transparent;cursor:pointer;font-weight:700;}
+.group-header{display:flex;align-items:center;justify-content:space-between;background:none;border-radius:0;padding:0 0 6px;margin:18px 0 8px;border-bottom:1px solid var(--border);}
+.group-title{font-size:12px;font-weight:700;display:flex;align-items:center;gap:6px;}
+.unit-badge{background:var(--accent);color:#fff;font-size:10px;padding:2px 8px;border-radius:10px;font-weight:700;}
+.group-count{font-size:10px;color:var(--muted);}
+.task-row{background:var(--surface);border:1px solid var(--border);border-left:4px solid;border-radius:12px;padding:11px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.04);transition:transform .12s,box-shadow .12s;}
+.task-row:hover{background:var(--surface2);transform:translateY(-1px);box-shadow:0 4px 10px rgba(0,0,0,.07);}
+.task-row.red{border-left-color:#dc2626;}
+.task-row.orange{border-left-color:#ea580c;}
+.task-row.yellow{border-left-color:#ca8a04;}
+.task-row.green{border-left-color:#16a34a;}
+.tr-left{flex:1;min-width:0;}
+.tr-badges{display:flex;gap:6px;align-items:center;margin-bottom:3px;}
+.tr-unit{background:var(--surface2);border:1px solid var(--border);font-size:9px;padding:1px 7px;border-radius:8px;font-weight:700;color:var(--accent);}
+.tr-cat{font-size:9px;color:var(--muted);}
+.tr-name{font-size:13px;font-weight:700;}
+.tr-sub{font-size:10px;color:var(--muted);margin-top:1px;}
+.tr-right{text-align:right;flex-shrink:0;}
+.tr-pill{font-size:9px;font-weight:700;padding:3px 9px;border-radius:10px;}
+.pill-red{background:rgba(220,38,38,.15);color:#dc2626;}
+.pill-orange{background:rgba(234,88,12,.15);color:#ea580c;}
+.pill-yellow{background:rgba(202,138,4,.15);color:#ca8a04;}
+.pill-green{background:rgba(22,163,74,.15);color:#16a34a;}
+.tr-date{font-size:9px;color:var(--muted);margin-top:3px;}
+.notask{text-align:center;color:var(--muted);font-size:12px;padding:24px 0;}
+.sev-btn{padding:4px 10px;border-radius:12px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-size:10px;font-weight:600;cursor:pointer;}
+.sev-btn.sel{background:#dc2626;color:#fff;border-color:#dc2626;}
+.ca-row{background:var(--surface);border:1px solid #f97316;border-radius:var(--radius);padding:10px 12px;margin:6px 0;display:flex;align-items:flex-start;gap:10px;}
+.ca-dot{width:10px;height:10px;border-radius:50%;background:#f97316;flex-shrink:0;margin-top:4px;}
+.ca-info{flex:1;}
+.ca-name{font-size:12px;font-weight:700;}
+.ca-detail{font-size:10px;color:var(--muted);margin-top:2px;}
+.ca-status-sel{font-size:10px;border:1px solid var(--border);border-radius:6px;padding:3px 6px;background:var(--surface2);color:var(--text);cursor:pointer;margin-top:6px;}
+
+/* Calendar */
+.cal-legend{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:4px;}
+.li{display:flex;align-items:center;gap:4px;font-size:9px;color:var(--muted);}
+.ld{width:8px;height:8px;border-radius:50%;}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;}
+.cal-dh{text-align:center;font-size:9px;font-weight:600;color:var(--muted);padding:1px 0 2px;}
+.cal-cell{background:var(--surface);border:1px solid var(--border);border-radius:8px;min-height:clamp(42px,7.2vh,80px);padding:3px 4px;cursor:pointer;transition:border-color .15s,background .15s;position:relative;overflow:hidden;}
+.cal-cell:hover{border-color:var(--accent);background:var(--surface2);}
+.cal-cell.empty{background:transparent;border-color:transparent;cursor:default;}
+.cal-cell.today{border-color:var(--accent);background:#eff6ff;}
+.cal-cell.has-overdue{background:rgba(220,38,38,.07);border-color:rgba(220,38,38,.4);}
+.cal-cell.has-overdue:hover{background:rgba(220,38,38,.13);border-color:#dc2626;}
+.cal-cell.has-overdue::before{content:'⚠';position:absolute;top:3px;right:5px;font-size:9px;opacity:.8;}
+.cal-cell.sunday{opacity:.4;cursor:default;}
+.day-num{font-size:10px;font-weight:600;color:var(--muted);margin-bottom:2px;display:flex;align-items:center;gap:3px;}
+.cal-cell.today .day-num{color:var(--accent);}
+.task-pill{font-size:8px;padding:1px 3px 1px 5px;border-radius:3px;margin-bottom:2px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.unit-dots{display:flex;gap:3px;flex-wrap:wrap;margin-bottom:3px;}
+.unit-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;display:inline-block;}
+.more{font-size:8px;color:var(--muted);}
+
+/* Modal */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:200;align-items:flex-start;justify-content:center;padding:16px 10px;overflow-y:auto;}
+.overlay.open{display:flex;}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:12px;width:100%;max-width:560px;margin:auto;box-shadow:0 20px 60px rgba(0,0,0,.5);}
+.mh{padding:14px 16px 10px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-between;}
+.mdate{font-size:18px;font-weight:700;color:var(--accent);font-family:'IBM Plex Mono',monospace;}
+.mdatesub{font-size:10px;color:var(--muted);margin-top:2px;}
+.mcl{background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer;}
+.mb{padding:12px 14px 16px;}
+.tc{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-bottom:8px;}
+.tc-top{display:flex;gap:8px;align-items:flex-start;}
+.td{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:5px;}
+.tc-info{flex:1;}
+.tn{font-size:13px;font-weight:700;}
+.tn-sub{font-size:10px;color:var(--muted);margin-top:1px;}
+.tag{display:inline-block;font-size:9px;padding:2px 6px;border-radius:3px;font-weight:600;margin-top:5px;margin-right:4px;}
+.tag.cat{background:rgba(37,99,235,.1);color:var(--accent);}
+.tc-log{margin-top:10px;border-top:1px solid var(--border);padding-top:10px;}
+.log-status{display:flex;gap:6px;margin-bottom:8px;}
+.sbtn{flex:1;padding:8px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--muted);font-size:11px;font-weight:600;cursor:pointer;text-align:center;font-family:'IBM Plex Sans Thai',sans-serif;}
+.sbtn.ok.sel{background:rgba(5,150,105,.15);border-color:var(--ok);color:var(--ok);}
+.sbtn.ng.sel{background:rgba(220,38,38,.15);border-color:var(--ng);color:var(--ng);}
+.sbtn.chg.sel{background:rgba(217,119,6,.15);border-color:var(--chg);color:var(--chg);}
+.finput,.comment-box{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:7px 9px;font-size:11px;font-family:'IBM Plex Sans Thai',sans-serif;margin-bottom:8px;}
+.comment-box{resize:none;}
+.finput:focus,.comment-box:focus{outline:none;border-color:var(--accent);}
+.media-preview{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px;}
+.media-thumb{position:relative;width:56px;height:56px;border-radius:6px;overflow:hidden;border:1px solid var(--border);}
+.media-thumb img{width:100%;height:100%;object-fit:cover;}
+.del-btn{position:absolute;top:2px;right:2px;background:rgba(0,0,0,.7);border:none;color:#fff;border-radius:50%;width:16px;height:16px;font-size:10px;cursor:pointer;line-height:16px;text-align:center;padding:0;}
+.upload-btn{display:flex;align-items:center;justify-content:center;gap:5px;padding:7px 12px;border-radius:6px;border:1px dashed var(--border);background:transparent;color:var(--muted);font-size:11px;cursor:pointer;width:100%;font-family:'IBM Plex Sans Thai',sans-serif;}
+.upload-btn:hover{border-color:var(--accent);color:var(--accent);}
+input[type=file]{display:none;}
+.save-btn{width:100%;padding:10px;border-radius:7px;border:none;background:var(--accent);color:#fff;font-size:13px;font-weight:700;cursor:pointer;font-family:'IBM Plex Sans Thai',sans-serif;}
+.save-btn:hover{opacity:.9;}
+.log-saved{background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:8px 10px;margin-top:8px;}
+.log-saved-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;}
+.status-badge{font-size:11px;font-weight:700;padding:3px 10px;border-radius:4px;}
+.badge-ok{background:rgba(5,150,105,.15);color:var(--ok);}
+.badge-ng{background:rgba(220,38,38,.15);color:var(--ng);}
+.badge-chg{background:rgba(217,119,6,.15);color:var(--chg);}
+.log-edit-btn{font-size:9px;color:var(--muted);background:none;border:none;cursor:pointer;text-decoration:underline;}
+.log-comment{font-size:11px;margin-bottom:5px;}
+.log-media{display:flex;flex-wrap:wrap;gap:5px;}
+.log-media-thumb{width:48px;height:48px;border-radius:5px;overflow:hidden;border:1px solid var(--border);}
+.log-media-thumb img{width:100%;height:100%;object-fit:cover;}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:9px 18px;border-radius:20px;font-size:12px;z-index:999;opacity:0;transition:opacity .3s;pointer-events:none;}
+.toast.show{opacity:1;}
+
+/* Image Lightbox */
+.lightbox-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:500;align-items:center;justify-content:center;padding:20px;}
+.lightbox-overlay.open{display:flex;}
+.lightbox-body{position:relative;max-width:94vw;max-height:90vh;display:flex;align-items:center;justify-content:center;}
+.lightbox-img{max-width:94vw;max-height:90vh;object-fit:contain;border-radius:6px;box-shadow:0 20px 60px rgba(0,0,0,.6);}
+.lightbox-close{position:absolute;top:-6px;right:-6px;background:rgba(0,0,0,.75);border:none;color:#fff;border-radius:50%;width:32px;height:32px;font-size:18px;cursor:pointer;line-height:32px;text-align:center;padding:0;}
+.lightbox-spinner{color:#fff;font-size:13px;font-family:'IBM Plex Sans Thai',sans-serif;}
+.lightbox-nav{position:absolute;top:50%;transform:translateY(-50%);background:rgba(0,0,0,.55);border:none;color:#fff;border-radius:50%;width:38px;height:38px;font-size:20px;cursor:pointer;line-height:38px;text-align:center;padding:0;}
+.lightbox-prev{left:-4px;}
+.lightbox-next{right:-4px;}
+@media(max-width:640px){.lightbox-nav{width:32px;height:32px;font-size:16px;line-height:32px;}}
+@media(max-width:640px){.stat-grid{grid-template-columns:repeat(2,1fr);}}
+
+/* ===== ADMIN MODE ===== */
+.admin-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:300;display:flex;align-items:center;justify-content:center;padding:16px;}
+.admin-modal{background:var(--surface);border-radius:16px;padding:20px;width:min(96vw,340px);max-height:88vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.3);}
+.admin-pin-box{display:flex;flex-direction:column;gap:10px;align-items:center;padding:6px 4px 2px;}
+.admin-pin-input{font-size:22px;letter-spacing:8px;text-align:center;width:160px;padding:10px;border-radius:10px;border:2px solid var(--border);background:var(--surface2);color:var(--text);font-family:'IBM Plex Mono',monospace;}
+.admin-btn{padding:8px 16px;border-radius:9px;border:none;font-size:12px;font-weight:700;cursor:pointer;font-family:'IBM Plex Sans Thai',sans-serif;}
+.admin-btn.primary{background:var(--accent);color:#fff;}
+.admin-btn.ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border);}
+.admin-page{max-width:520px;}
+.admin-section{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:14px;}
+.admin-section h3{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin:0 0 10px;}
+.admin-hint{font-size:10px;color:var(--muted);margin-top:8px;line-height:1.6;}
+.admin-page-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.admin-page-title{font-size:14px;font-weight:800;color:var(--accent);}
+
+/* Quick-add task */
+.qa-toggle-btn{margin-top:12px;padding:9px 14px;border-radius:10px;border:1.5px dashed var(--accent);background:transparent;color:var(--accent);font-size:12px;font-weight:700;cursor:pointer;width:100%;font-family:'IBM Plex Sans Thai',sans-serif;}
+.qa-box{margin-top:12px;padding:14px;background:var(--surface2);border-radius:12px;border:1.5px solid var(--accent);}
+.qa-title{font-size:12px;font-weight:800;color:var(--accent);margin-bottom:10px;}
+.qa-field{padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:12px;font-family:'IBM Plex Sans Thai',sans-serif;width:100%;}
+.qa-row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.qa-unit-check{display:flex;align-items:center;gap:4px;cursor:pointer;}
+.qa-added-row{display:flex;align-items:center;gap:8px;padding:7px 10px;background:var(--surface);border-radius:8px;margin-bottom:4px;border:1px solid var(--border);}
+.qa-added-name{font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.qa-added-sub{font-size:9px;color:var(--muted);}
+.qa-mini-btn{padding:3px 8px;border-radius:6px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-size:10px;cursor:pointer;}
+.qa-mini-btn.del{background:var(--ng);color:#fff;border:none;}
+
+/* Mini calendar picker */
+.mini-cal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.mini-cal-title{font-size:12px;font-weight:800;color:var(--accent);font-family:'IBM Plex Mono',monospace;}
+.mini-cal-nav{background:none;border:1px solid var(--border);border-radius:6px;width:24px;height:24px;cursor:pointer;color:var(--text);font-size:13px;display:flex;align-items:center;justify-content:center;}
+.mini-cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;}
+.mini-cal-dh{font-size:9px;font-weight:700;color:var(--muted);text-align:center;padding:3px 0;}
+.mini-cal-day{font-size:10px;font-weight:600;text-align:center;padding:5px 2px;border-radius:6px;cursor:pointer;border:1.5px solid transparent;}
+.mini-cal-day:hover{background:var(--surface2);border-color:var(--border);}
+.mini-cal-day.selected{background:var(--accent);color:#fff !important;border-color:var(--accent);}
+.mini-cal-day.today-mark{border-color:var(--accent);color:var(--accent);}
+.mini-cal-day.empty{cursor:default;}
+
+/* Inline edit/delete on task cards */
+.task-admin-actions{display:flex;gap:6px;margin-left:auto;}
+.task-edit-form{margin:8px 0;padding:10px;background:var(--bg);border:1.5px dashed var(--accent);border-radius:8px;}
+</style>
+</head>
+<body>
+<header>
+  <div class="hdr-left">
+    <img class="hdr-logo" src="data:image/webp;base64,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" alt="HC Service">
+    <div>
+      <div class="logo-title"><span id="hdrTitle">🔧 Oven Maintenance – บริษัท ฮุ้ยชาง เวคคัม โค๊ตติ้ง (ประเทศไทย) จำกัด</span></div>
+      <div class="logo-sub" id="hdrSub">กดวันที่มีสีเพื่อดูรายการและบันทึกผล</div>
+    </div>
+  </div>
+  <div class="nav-month">
+    <button class="nav-btn" onclick="navMonth(-1)">‹</button>
+    <div class="dd-wrap">
+      <div class="month-label" id="monthLabel" onclick="toggleMonthDropdown(event)" style="cursor:pointer;"></div>
+      <div class="dd-menu" id="monthDropdownMenu" style="min-width:220px;">
+        <div class="dd-title" style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="nav-btn" onclick="event.stopPropagation();shiftDDYear(-1)" style="cursor:pointer;">‹</span>
+          <span id="monthDDYearLabel" style="font-family:'IBM Plex Mono',monospace;color:var(--accent);font-weight:700;"></span>
+          <span class="nav-btn" onclick="event.stopPropagation();shiftDDYear(1)" style="cursor:pointer;">›</span>
+        </div>
+        <div id="monthDDGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:6px;"></div>
+      </div>
+    </div>
+    <button class="nav-btn" onclick="navMonth(1)">›</button>
+  </div>
+  <div class="header-actions">
+    <div class="lang-switcher" id="langSwitcher"></div>
+    <button class="icon-btn" onclick="openAdmin()" id="adminBtn" title="Admin">⚙️</button>
+    <button class="icon-btn" onclick="toggleDark()" id="darkBtn" title="โหมดกลางคืน">🌙</button>
+  </div>
+</header>
+
+<main>
+  <div id="mainControls">
+    <div class="top-bar">
+      <div class="tabs">
+        <div class="tab active" id="tab-dash" onclick="setView('dash')">📊 <span id="tabDashLabel">Dashboard</span></div>
+        <div class="tab" id="tab-cal" onclick="setView('cal')">📅 <span id="tabCalLabel">ปฏิทิน PM</span></div>
+      </div>
+    </div>
+
+    <div class="filter-row">
+      <div id="freqFilterRow" style="display:contents;"></div>
+      <div id="unitFilterRow" style="display:contents;"></div>
+    </div>
+  </div>
+
+  <div id="viewRoot"></div>
+</main>
+
+<div class="lightbox-overlay" id="lightboxOverlay" onclick="if(event.target===this) closeLightbox()">
+  <div class="lightbox-body">
+    <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+    <button class="lightbox-nav lightbox-prev" id="lightboxPrev" onclick="lightboxStep(-1)" style="display:none;">‹</button>
+    <img class="lightbox-img" id="lightboxImg" src="" alt="">
+    <button class="lightbox-nav lightbox-next" id="lightboxNext" onclick="lightboxStep(1)" style="display:none;">›</button>
+  </div>
+</div>
+
+<div class="overlay" id="overlay" onclick="if(event.target===this) closeModal()">
+  <div class="modal">
+    <div class="mh">
+      <div>
+        <div class="mdate" id="modalDate"></div>
+        <div class="mdatesub" id="modalSub"></div>
+      </div>
+      <button class="mcl" onclick="closeModal()">✕</button>
+    </div>
+    <div class="mb" id="modalBody"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ================= DATA =================
+const UNITS = [
+  {id:'OV1', color:'#2563eb', label:{th:'ตู้อบ 1', en:'Oven 1', my:'အိုဗင် ၁', zh:'烤箱1'}},
+  {id:'OV2', color:'#0891b2', label:{th:'ตู้อบ 2', en:'Oven 2', my:'အိုဗင် ၂', zh:'烤箱2'}},
+  {id:'OV3', color:'#7c3aed', label:{th:'ตู้อบ 3', en:'Oven 3', my:'အိုဗင် ၃', zh:'烤箱3'}},
+  {id:'OV4', color:'#db2777', label:{th:'ตู้อบ 4', en:'Oven 4', my:'အိုဗင် ၄', zh:'烤箱4'}},
+  {id:'OV5', color:'#d97706', label:{th:'ตู้อบ 5', en:'Oven 5', my:'အိုဗင် ၅', zh:'烤箱5'}},
+  {id:'OV6', color:'#059669', label:{th:'ตู้อบ 6', en:'Oven 6', my:'အိုဗင် ၆', zh:'烤箱6'}},
+];
+function unitLabel(u){ return u.label[lang] || u.label.th; }
+
+// freqM = รอบตรวจ PM (เดือน), lifeY = อายุใช้งานเฉลี่ย (ปี) สำหรับกำหนดเปลี่ยนอะไหล่
+const EQUIPMENT = [
+  {id:'sw', freqM:3, lifeY:7,
+    name:{th:'Switch On/Off', en:'Switch On/Off', my:'Switch On/Off', zh:'开关(Switch On/Off)'},
+    method:{th:'ตรวจสอบสวิทช์เปิด/ปิด หน้าสัมผัสไฟฟ้า', en:'Check on/off switch and electrical contacts', my:'On/Off ခလုတ်နှင့် ဓာတ်အားထိတွေ့မှု စစ်ဆေးပါ', zh:'检查开关及电气接点'}},
+  {id:'heat', freqM:2, lifeY:5,
+    name:{th:'Heating Element (ฮีตเตอร์)', en:'Heating Element', my:'အပူပေးကိရိယာ (Heater)', zh:'加热元件(Heater)'},
+    method:{th:'ตรวจสอบอุณหภูมิภายในตัวเครื่อง', en:'Check internal temperature of the machine', my:'စက်အတွင်းအပူချိန် စစ်ဆေးပါ', zh:'检查机内温度'}},
+  {id:'fan', freqM:1, lifeY:7,
+    name:{th:'Fan Motor (มอเตอร์พัดลม)', en:'Fan Motor', my:'ပန်ကာမော်တာ', zh:'风扇电机'},
+    method:{th:'ตรวจสอบเสียงพัดลม หยอดน้ำมัน', en:'Check fan noise, lubricate', my:'ပန်ကာအသံ စစ်ဆေး၊ ဆီထည့်ပါ', zh:'检查风扇噪音，加注润滑油'}},
+  {id:'damper', freqM:4, lifeY:10,
+    name:{th:'Air Flap / Damper', en:'Air Flap / Damper', my:'လေဝင်လေထွက် Damper', zh:'风门/挡板(Damper)'},
+    method:{th:'ตรวจสอบช่องระบายอากาศ', en:'Check air ventilation opening', my:'လေဝင်ပေါက် စစ်ဆေးပါ', zh:'检查通风口'}},
+  {id:'timer', freqM:6, lifeY:7,
+    name:{th:'Timer System', en:'Timer System', my:'အချိန်ကိုက်စနစ် (Timer)', zh:'定时系统(Timer)'},
+    method:{th:'ตรวจสอบระบบเวลาอ่านค่าได้', en:'Check that the timer system reads correctly', my:'Timer စနစ် မှန်ကန်စွာ ဖတ်ရှုနိုင်မှု စစ်ဆေးပါ', zh:'检查计时系统读数是否正常'}},
+  {id:'halogen', freqM:1, lifeY:0.75,
+    name:{th:'หลอดไฟ Halogen', en:'Halogen Lamp', my:'Halogen မီးလုံး', zh:'卤素灯'},
+    method:{th:'ตรวจสอบไฟส่องบริเวณเปิด/ปิด', en:'Check the on/off indicator light', my:'On/Off မီးလင်းမှု စစ်ဆေးပါ', zh:'检查开关指示灯照明'}},
+  {id:'tsensor', freqM:6, lifeY:4,
+    name:{th:'Temperature Sensor', en:'Temperature Sensor', my:'အပူချိန်အာရုံခံ (Sensor)', zh:'温度传感器'},
+    method:{th:'Calibrate เทียบค่าอุณหภูมิจริง', en:'Calibrate against actual temperature', my:'အမှန်တကယ် အပူချိန်နှင့် Calibrate လုပ်ပါ', zh:'与实际温度进行校准'}},
+  {id:'tdisplay', freqM:6, lifeY:7,
+    name:{th:'Temperature Display/Meter', en:'Temperature Display/Meter', my:'အပူချိန်ပြသကိရိယာ', zh:'温度显示表'},
+    method:{th:'ตรวจสอบไฟแสดงผลค่าอุณหภูมิ', en:'Check the temperature display readout', my:'အပူချိန်ပြသမီး စစ်ဆေးပါ', zh:'检查温度显示读数'}},
+];
+function eqName(eq){ return eq.name[lang] || eq.name.th; }
+function eqMethod(eq){ return eq.method[lang] || eq.method.th; }
+
+const INSTALL_BASE = new Date(2026,6,9); // 9 ก.ค. 2026 (ตรงกับข้อมูล excel)
+const FREQ_COLOR = {1:'c1m',2:'c2m',3:'c3m',4:'c4m',6:'c6m'};
+const MONTHS_TH = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const MONTHS_TH_FULL = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const DOW_TH = ['อา','จ','อ','พ','พฤ','ศ','ส'];
+
+function addMonths(d, n){ const r = new Date(d.getTime()); r.setMonth(r.getMonth()+n); return r; }
+function addDays(d, n){ const r = new Date(d.getTime()); r.setDate(r.getDate()+n); return r; }
+// วันหยุดประเพณี/พักร้อนบริษัท (เดือนแบบ 0-index, วันที่) — ซ้ำทุกปี
+const HOLIDAYS = [
+  [0,1],[0,2],                        // ม.ค.
+  [3,11],[3,12],[3,13],[3,14],[3,15],[3,16], // เม.ย. สงกรานต์
+  [4,1],                               // พ.ค.
+  [6,28],                              // ก.ค.
+  [7,12],                              // ส.ค.
+  [9,13],                              // ต.ค.
+  [11,5],[11,28],[11,29],[11,30],[11,31], // ธ.ค.
+];
+function isHoliday(d){ return HOLIDAYS.some(([m,day]) => d.getMonth()===m && d.getDate()===day); }
+function shiftSunday(d){ while (d.getDay()===0 || isHoliday(d)) d = addDays(d,1); return d; }
+function fmtDate(d){
+  const y = lang==='th' ? d.getFullYear()+543 : d.getFullYear();
+  return `${d.getDate()} ${L().months[d.getMonth()]} ${y}`;
+}
+function dstr(d){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function sameDay(a,b){ return a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth() && a.getDate()===b.getDate(); }
+
+// build full TASKS list: {id, unit, eq, kind:'pm'|'sp', freqM, install}
+const TASKS = [];
+UNITS.forEach((u, ui) => {
+  EQUIPMENT.forEach((eq, ei) => {
+    // กระจายวันติดตั้งตามชนิดอุปกรณ์ (ei) เท่านั้น ไม่ผูกกับตู้ (ui) เพื่อให้อุปกรณ์ชนิดเดียวกันตรวจวันเดียวกันทุกตู้
+    const offset = (ei * 3) % 26;
+    const install = addDays(INSTALL_BASE, offset);
+    TASKS.push({
+      id: `${u.id}-${eq.id}-pm`, unit:u, eq:eq, kind:'pm', freqM: eq.freqM, install,
+    });
+  });
+});
+function taskName(t){
+  if (t.overrideName) return t.overrideName[lang] || t.overrideName.th || t.overrideName.en || '';
+  return t.kind==='sp' ? `${eqName(t.eq)} — ${L().catSP}` : eqName(t.eq);
+}
+function taskMethod(t){
+  if (t.overrideMethod) return t.overrideMethod[lang] || t.overrideMethod.th || t.overrideMethod.en || '';
+  return t.kind==='sp' ? L().spMethod : eqMethod(t.eq);
+}
+
+// ============ ADMIN: custom / edited / deleted task persistence ============
+const CUSTOM_TASKS_LS_KEY = 'oven_custom_tasks_v1';
+const EDITED_TASKS_LS_KEY = 'oven_edited_tasks_v1';
+const DELETED_TASKS_LS_KEY = 'oven_deleted_tasks_v1';
+
+function loadCustomTasksLS(){
+  try { return JSON.parse(localStorage.getItem(CUSTOM_TASKS_LS_KEY) || '[]'); } catch(e){ return []; }
+}
+function saveCustomTasksLS(){
+  const arr = TASKS.filter(t=>t.isCustom).map(t => ({
+    id:t.id, unitId:t.unit.id, freqM:t.freqM, installISO:t.install.toISOString(),
+    nameTh:t.overrideName.th, nameEn:t.overrideName.en,
+    methodTh:t.overrideMethod.th, methodEn:t.overrideMethod.en,
+  }));
+  try { localStorage.setItem(CUSTOM_TASKS_LS_KEY, JSON.stringify(arr)); } catch(e){ console.warn('save custom tasks failed', e); }
+}
+function loadEditedTasksLS(){
+  try { return JSON.parse(localStorage.getItem(EDITED_TASKS_LS_KEY) || '{}'); } catch(e){ return {}; }
+}
+function saveEditedTasksLS(map){
+  try { localStorage.setItem(EDITED_TASKS_LS_KEY, JSON.stringify(map)); } catch(e){ console.warn('save edited tasks failed', e); }
+}
+function loadDeletedTasksLS(){
+  try { return JSON.parse(localStorage.getItem(DELETED_TASKS_LS_KEY) || '[]'); } catch(e){ return []; }
+}
+function saveDeletedTasksLS(arr){
+  try { localStorage.setItem(DELETED_TASKS_LS_KEY, JSON.stringify(arr)); } catch(e){ console.warn('save deleted tasks failed', e); }
+}
+
+(function applyPersistedTaskChanges(){
+  // 1) re-create custom (admin-added) tasks
+  loadCustomTasksLS().forEach(ct => {
+    const unit = UNITS.find(u=>u.id===ct.unitId);
+    if (!unit) return;
+    TASKS.push({
+      id: ct.id, unit, eq:null, kind:'pm', freqM: ct.freqM, install: new Date(ct.installISO),
+      isCustom:true,
+      overrideName: { th:ct.nameTh, en:ct.nameEn, my:ct.nameEn, zh:ct.nameEn },
+      overrideMethod: { th:ct.methodTh||'', en:ct.methodEn||'', my:ct.methodEn||'', zh:ct.methodEn||'' },
+    });
+  });
+  // 2) apply edits to existing (built-in or custom) tasks
+  const edits = loadEditedTasksLS();
+  Object.keys(edits).forEach(id => {
+    const t = TASKS.find(x=>x.id===id);
+    if (!t) return;
+    const e = edits[id];
+    t.overrideName = { th:e.nameTh, en:e.nameEn, my:e.nameEn, zh:e.nameEn };
+    t.overrideMethod = { th:e.methodTh||'', en:e.methodEn||'', my:e.methodEn||'', zh:e.methodEn||'' };
+    t.freqM = e.freqM;
+  });
+  // 3) remove deleted tasks
+  const deleted = new Set(loadDeletedTasksLS());
+  if (deleted.size){
+    for (let i=TASKS.length-1; i>=0; i--){ if (deleted.has(TASKS[i].id)) TASKS.splice(i,1); }
+  }
+})();
+
+function occurrencesInMonth(task, year, month){
+  const out = [];
+  const monthStart = new Date(year, month, 1);
+  const monthEnd = new Date(year, month+1, 0);
+  let n = 0;
+  while(true){
+    let d = addMonths(task.install, task.kind==='sp' ? task.freqM : n*task.freqM);
+    d = shiftSunday(d);
+    if (task.kind==='sp'){ if (d>=monthStart && d<=monthEnd) out.push(new Date(d)); break; }
+    if (d > monthEnd) break;
+    if (d >= monthStart) out.push(new Date(d));
+    n++;
+    if (n>240) break;
+  }
+  return out;
+}
+
+function nextOccurrence(task, from){
+  if (task.kind==='sp'){ return shiftSunday(addMonths(task.install, task.freqM)); }
+  let n=0, d=new Date(task.install);
+  while(d < from){ n++; d = addMonths(task.install, n*task.freqM); }
+  return shiftSunday(d);
+}
+
+// ================= LANGUAGE =================
+const LANG = {
+  th:{ flag:'🇹🇭', dash:'Dashboard', cal:'ปฏิทิน PM', all:'ทั้งหมด', allUnits:'ตู้อบ', unitFilterTitle:'เลือกตู้อบ', freqFilterTitle:'เลือกความถี่', showingMonth:'แสดงผลเดือน',
+    stOverdue:'เกินกำหนดแล้ว', stOverdueSub:'Overdue', st30:'ใกล้ครบกำหนด ≤ 30 วัน', st60:'ต้องดำเนินการใน 60 วัน', stNormal:'ปกติ ยังไม่ถึงกำหนด',
+    secOverdue:'🔴 งาน PM เกินกำหนด', sec30:'🟠 ใกล้ครบกำหนด (≤30 วัน)', sec60:'🟡 ต้องดำเนินการใน 60 วัน', secNormal:'🟢 ปกติ ยังไม่ถึงกำหนด', notDoneYet:'ยังไม่ดำเนินการ', doneChipLabel:'ดำเนินการแล้ว', doneSectionTitle:'✅ ดำเนินการแล้ว (เดือนนี้)',
+    items:'รายการ', more:'และอีก', itemsMore:'รายการ',
+    catPM:(f)=>`ตรวจเช็ค PM ทุก ${f} เดือน`, catSP:'กำหนดเปลี่ยนอะไหล่', pmShort:'ตรวจเช็ค PM', spShort:'เปลี่ยนอะไหล่',
+    overdueDays:(n)=>`เกิน ${n} วัน`, dueToday:'ถึงกำหนดวันนี้', inDays:(n)=>`อีก ${n} วัน`,
+    noTask:'ไม่มีรายการในวันนี้', itemsCount:(n)=>`${n} รายการตรวจเช็ค/เปลี่ยนอะไหล่`,
+    statusOk:'✅ ปกติ / OK', statusNg:'❌ ผิดปกติ / NG', statusChg:'🔄 เปลี่ยน',
+    inspector:'👤 ชื่อผู้ตรวจ', note:'หมายเหตุ / รายละเอียด...', choosePhoto:'📷 เลือกรูปภาพ', save:'💾 บันทึก', edit:'แก้ไข',
+    pleaseSelect:'⚠️ กรุณาเลือกสถานะก่อนบันทึก', saved:'✅ บันทึกเรียบร้อย', overdueWarn:'⚠️ เกินกำหนด – รีบดำเนินการ!',
+    abnormalTitle:'⚠️ พบความผิดปกติ – กรุณากรอกข้อมูลเพิ่มเติม', abnormalDetail:'อธิบายปัญหาให้ละเอียด...', severityLabel:'ระดับความรุนแรง',
+    sevLabel:{low:'เล็กน้อย',med:'ปานกลาง',high:'รุนแรง',crit:'วิกฤต'}, sevIcon:{low:'🟡',med:'🟠',high:'🔴',crit:'⛔'},
+    abnormalRequired:'⚠️ กรุณากรอกรายละเอียดและเลือกระดับความรุนแรง', caCreated:'⚠️ สร้างงานซ่อมแล้ว!',
+    caSectionTitle:'🔧 งานซ่อม / Corrective Action', caPending:'⏳ รอซ่อม', caInprog:'🔨 กำลังดำเนินการ', caDone:'✅ ซ่อมแล้ว / ปิดงาน', caCreatedAt:'สร้างเมื่อ',
+    legend1:'ทุก 1 เดือน', legend2:'ทุก 2 เดือน', legend3:'ทุก 3 เดือน', legend4:'ทุก 4 เดือน', legend6:'ทุก 6 เดือน', legendSp:'กำหนดเปลี่ยนอะไหล่',
+    spMethod:'ตรวจสอบ/เปลี่ยนอะไหล่ตามอายุใช้งาน',
+    hdrTitle:'🔧 Oven Maintenance – บริษัท ฮุ้ยชาง เวคคัม โค๊ตติ้ง (ประเทศไทย) จำกัด', hdrSub:'กดวันที่มีสีเพื่อดูรายการและบันทึกผล',
+    summaryLogTitle:'สรุปผลตรวจเดือนนี้', shortOk:'ปกติ', shortNg:'ผิดปกติ', shortChg:'เปลี่ยน',
+    adminTitle:'⚙️ Admin', pinTitle:'กรอก PIN เพื่อเข้าสู่โหมดแอดมิน', pinLogin:'เข้าสู่ระบบ', pinCancel:'ยกเลิก', pinWrong:'PIN ไม่ถูกต้อง',
+    pinChangeTitle:'🔐 เปลี่ยน PIN', pinNewPlaceholder:'PIN ใหม่ (4-6 ตัวเลข)', pinSave:'บันทึก PIN', pinSaveErr:'⚠️ PIN ต้องมีอย่างน้อย 4 ตัว', pinSaved:'✅ เปลี่ยน PIN แล้ว!',
+    pinHint:'💡 หากต้องการเพิ่ม Task ใหม่ ให้ไปที่หน้าปฏิทิน แล้วกดวันที่ที่ต้องการ', adminClose:'✕ ปิด', requireLogin:'ต้อง Login Admin ก่อน',
+    quickAddBtn:'➕ เพิ่ม Task วันนี้', quickAddTitle:'➕ เพิ่ม Task ใหม่',
+    qaThPh:'ชื่องาน (ไทย) *', qaEnPh:'Task Name (EN) *', qaMethodPh:'วิธีตรวจสอบ / มาตรฐาน (ไม่บังคับ)',
+    qaFreqLabel:'ความถี่', qaUnitLabel:'เลือกตู้อบ *', qaPickDate:'📅 เลือกวันที่ในปฏิทิน *',
+    qaSaveMore:'💾 บันทึก + เพิ่มอีก', qaSaveClose:'✅ บันทึก + ปิด',
+    qaSessionLabel:(n)=>`📋 Task ที่เพิ่มไปแล้ว (${n})`,
+    qaDateDisplay:(d,m,y)=>`✅ เลือกวันที่ ${d} ${m} ${y}`,
+    qaValidate:'กรอกชื่องาน เลือกวันในปฏิทิน และเลือกตู้อบอย่างน้อย 1 ตัว',
+    qaToast:(d,m,y,units)=>`✅ เพิ่ม Task วันที่ ${d} ${m} ${y} (${units})`,
+    editTaskBtn:'⚙️ แก้ไข', deleteTaskBtn:'🗑️ ลบ', taskEditSaved:'✅ บันทึกการแก้ไขแล้ว', taskDeleted:'🗑️ ลบ Task แล้ว',
+    confirmDeleteTask:(name)=>`ลบ Task "${name}" ออกจากระบบ?\n(ลบแล้วจะหายจากทุกเดือนที่ task นี้ขึ้น)`,
+    teNameTh:'ชื่องาน (ไทย)', teNameEn:'ชื่องาน (EN)', teMethod:'วิธีตรวจสอบ / มาตรฐาน', teFreq:'ความถี่', teSave:'💾 บันทึก', teCancel:'ยกเลิก',
+    teValidate:'⚠️ กรุณากรอกชื่องานให้ครบ',
+    months:MONTHS_TH, monthsFull:MONTHS_TH_FULL, dow:DOW_TH, sunday:'(หยุด)',
+  },
+  en:{ flag:'🇬🇧', dash:'Dashboard', cal:'PM Calendar', all:'All', allUnits:'All Ovens', unitFilterTitle:'Select Oven', freqFilterTitle:'Select Frequency', showingMonth:'Showing month',
+    stOverdue:'Overdue', stOverdueSub:'Overdue', st30:'Due ≤ 30 days', st60:'Due within 60 days', stNormal:'Normal / Not due',
+    secOverdue:'🔴 Overdue PM tasks', sec30:'🟠 Due soon (≤30 days)', sec60:'🟡 Due within 60 days', secNormal:'🟢 Normal / not yet due', notDoneYet:'Not Done Yet', doneChipLabel:'Completed', doneSectionTitle:'✅ Completed (This Month)',
+    items:'items', more:'and', itemsMore:'more',
+    catPM:(f)=>`PM check every ${f} month(s)`, catSP:'Part replacement due', pmShort:'PM Check', spShort:'Replace Part',
+    overdueDays:(n)=>`${n} days overdue`, dueToday:'Due today', inDays:(n)=>`in ${n} days`,
+    noTask:'No tasks on this day', itemsCount:(n)=>`${n} inspection/replacement items`,
+    statusOk:'✅ Normal / OK', statusNg:'❌ Abnormal / NG', statusChg:'🔄 Replaced',
+    inspector:'👤 Inspector name', note:'Notes / details...', choosePhoto:'📷 Choose photo', save:'💾 Save', edit:'Edit',
+    pleaseSelect:'⚠️ Please select a status before saving', saved:'✅ Saved successfully', overdueWarn:'⚠️ Overdue – act now!',
+    abnormalTitle:'⚠️ Abnormal Found – Please Fill Details', abnormalDetail:'Describe the issue in detail...', severityLabel:'Severity Level',
+    sevLabel:{low:'Low',med:'Medium',high:'High',crit:'Critical'}, sevIcon:{low:'🟡',med:'🟠',high:'🔴',crit:'⛔'},
+    abnormalRequired:'⚠️ Please fill in description and select severity', caCreated:'⚠️ Repair task created!',
+    caSectionTitle:'🔧 Repair / Corrective Action', caPending:'⏳ Pending', caInprog:'🔨 In Progress', caDone:'✅ Done / Closed', caCreatedAt:'Created',
+    legend1:'Every 1 month', legend2:'Every 2 months', legend3:'Every 3 months', legend4:'Every 4 months', legend6:'Every 6 months', legendSp:'Part replacement due',
+    spMethod:'Check/replace part based on service life',
+    hdrTitle:'🔧 Oven Maintenance – Huichang Vacuum Coating (Thailand) Co., Ltd.', hdrSub:'Click a highlighted date to view items and log results',
+    summaryLogTitle:'This month\'s inspection summary', shortOk:'Normal', shortNg:'Abnormal', shortChg:'Replaced',
+    adminTitle:'⚙️ Admin', pinTitle:'Enter PIN to access Admin mode', pinLogin:'Login', pinCancel:'Cancel', pinWrong:'Incorrect PIN',
+    pinChangeTitle:'🔐 Change PIN', pinNewPlaceholder:'New PIN (4-6 digits)', pinSave:'Save PIN', pinSaveErr:'⚠️ PIN must be at least 4 digits', pinSaved:'✅ PIN changed!',
+    pinHint:'💡 To add a new task, go to the Calendar and tap the desired date', adminClose:'✕ Close', requireLogin:'Admin login required first',
+    quickAddBtn:'➕ Add Task for Today', quickAddTitle:'➕ Add New Task',
+    qaThPh:'Task Name (Thai) *', qaEnPh:'Task Name (EN) *', qaMethodPh:'Method / Standard (optional)',
+    qaFreqLabel:'Frequency', qaUnitLabel:'Select Oven *', qaPickDate:'📅 Select Date from Calendar *',
+    qaSaveMore:'💾 Save + Add More', qaSaveClose:'✅ Save + Close',
+    qaSessionLabel:(n)=>`📋 Tasks Added (${n})`,
+    qaDateDisplay:(d,m,y)=>`✅ Selected ${d} ${m} ${y}`,
+    qaValidate:'Enter task name, select a calendar date, and choose at least 1 oven',
+    qaToast:(d,m,y,units)=>`✅ Task added for ${d} ${m} ${y} (${units})`,
+    editTaskBtn:'⚙️ Edit', deleteTaskBtn:'🗑️ Delete', taskEditSaved:'✅ Changes saved', taskDeleted:'🗑️ Task deleted',
+    confirmDeleteTask:(name)=>`Delete task "${name}"?\n(This removes it from all recurring months)`,
+    teNameTh:'Task Name (Thai)', teNameEn:'Task Name (EN)', teMethod:'Method / Standard', teFreq:'Frequency', teSave:'💾 Save', teCancel:'Cancel',
+    teValidate:'⚠️ Please fill in the task name',
+    months:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], dow:['Su','Mo','Tu','We','Th','Fr','Sa'], sunday:'(Holiday)',
+  },
+  my:{ flag:'🇲🇲', dash:'ဒက်ရှ်ဘုတ်', cal:'PM ပြက္ခဒိန်', all:'အားလုံး', allUnits:'အိုဗင်အားလုံး', unitFilterTitle:'အိုဗင်ရွေးပါ', freqFilterTitle:'ကြိမ်နှုန်းရွေးပါ', showingMonth:'ပြသနေသောလ',
+    stOverdue:'သတ်မှတ်ရက်ကျော်', stOverdueSub:'Overdue', st30:'ရက် ၃၀ အတွင်း ကျန်ရှိသည်', st60:'ရက် ၆၀ အတွင်း လုပ်ရန်', stNormal:'ပုံမှန် / မကျရသေး',
+    secOverdue:'🔴 သတ်မှတ်ရက်ကျော် PM', sec30:'🟠 ရက်နီးလာသည် (≤30)', sec60:'🟡 ရက် ၆၀ အတွင်း', secNormal:'🟢 ပုံမှန်', notDoneYet:'မလုပ်ရသေး', doneChipLabel:'ပြီးစီးပြီ', doneSectionTitle:'✅ ပြီးစီးပြီ (ဒီလ)',
+    items:'ခု', more:'နှင့်ထပ်', itemsMore:'ခု',
+    catPM:(f)=>`PM စစ်ဆေးမှု ${f} လတစ်ခါ`, catSP:'အစိတ်အပိုင်းပြောင်းရန်', pmShort:'PM စစ်ဆေးမှု', spShort:'အပိုင်းလဲရန်',
+    overdueDays:(n)=>`${n} ရက်ကျော်`, dueToday:'ယနေ့ကျရောက်', inDays:(n)=>`${n} ရက်အတွင်း`,
+    noTask:'ဒီနေ့တွင် အလုပ်မရှိပါ', itemsCount:(n)=>`${n} ခု စစ်ဆေး/ပြောင်းရန်`,
+    statusOk:'✅ ပုံမှန် / OK', statusNg:'❌ ပုံမမှန် / NG', statusChg:'🔄 ပြောင်း',
+    inspector:'👤 စစ်ဆေးသူအမည်', note:'မှတ်ချက်...', choosePhoto:'📷 ဓာတ်ပုံရွေး', save:'💾 သိမ်းမည်', edit:'ပြင်ဆင်ရန်',
+    pleaseSelect:'⚠️ အခြေအနေရွေးပါ', saved:'✅ သိမ်းပြီးပါပြီ', overdueWarn:'⚠️ သတ်မှတ်ရက်ကျော်ပြီ – အမြန်စစ်ဆေးပါ!',
+    abnormalTitle:'⚠️ မပုံမှန် တွေ့ရှိ – အသေးစိတ် ဖြည့်ပါ', abnormalDetail:'ပြဿနာကို အသေးစိတ် ဖော်ပြပါ...', severityLabel:'ပြင်းထန်မှု အဆင့်',
+    sevLabel:{low:'အနည်းငယ်',med:'အလယ်အလတ်',high:'ပြင်းထန်',crit:'အရေးပေါ်'}, sevIcon:{low:'🟡',med:'🟠',high:'🔴',crit:'⛔'},
+    abnormalRequired:'⚠️ အသေးစိတ် ဖြည့်ပြီး အဆင့် ရွေးပါ', caCreated:'⚠️ ပြုပြင်ရန် အလုပ် ဖန်တီးပြီး!',
+    caSectionTitle:'🔧 ပြုပြင်ရေး အလုပ်', caPending:'⏳ စောင့်ဆိုင်း', caInprog:'🔨 လုပ်ဆောင်နေ', caDone:'✅ ပြီးပါပြီ', caCreatedAt:'ဖန်တီးချိန်',
+    legend1:'၁ လတစ်ခါ', legend2:'၂ လတစ်ခါ', legend3:'၃ လတစ်ခါ', legend4:'၄ လတစ်ခါ', legend6:'၆ လတစ်ခါ', legendSp:'အပိုင်းပြောင်းရန်',
+    spMethod:'အသုံးပြုကာလအလိုက် အပိုင်းစစ်ဆေး/ပြောင်းလဲပါ',
+    hdrTitle:'🔧 Oven Maintenance – Huichang Vacuum Coating (Thailand) ကုမ္ပဏီ', hdrSub:'ရက်စွဲအရောင်ရှိသည်ကို နှိပ်ပြီး စစ်ဆေးမှတ်တမ်းကို ကြည့်ပါ',
+    summaryLogTitle:'ယခုလ စစ်ဆေးမှုအကျဉ်းချုပ်', shortOk:'ပုံမှန်', shortNg:'ပုံမမှန်', shortChg:'ပြောင်း',
+    adminTitle:'⚙️ Admin', pinTitle:'Admin မုဒ် ဝင်ရောက်ရန် PIN ထည့်ပါ', pinLogin:'ဝင်ရောက်', pinCancel:'ပယ်ဖျက်', pinWrong:'PIN မမှန်ကန်',
+    pinChangeTitle:'🔐 PIN ပြောင်း', pinNewPlaceholder:'PIN အသစ် (4-6 လုံး)', pinSave:'PIN သိမ်း', pinSaveErr:'⚠️ PIN အနည်းဆုံး 4 လုံး လိုသည်', pinSaved:'✅ PIN ပြောင်းပြီး!',
+    pinHint:'💡 Task အသစ် ထည့်ရန် ပြက္ခဒိန်သို့ သွား၍ ရက်ကို နှိပ်ပါ', adminClose:'✕ ပိတ်', requireLogin:'Admin ဦးစွာ ဝင်ရောက်ရပါမည်',
+    quickAddBtn:'➕ ဒီနေ့ Task ထည့်', quickAddTitle:'➕ Task အသစ် ထည့်ရန်',
+    qaThPh:'အလုပ်အမည် (ထိုင်း) *', qaEnPh:'Task Name (EN) *', qaMethodPh:'စစ်ဆေးနည်း / စံနှုန်း (မဖြစ်မနေမဟုတ်)',
+    qaFreqLabel:'ကြိမ်နှုန်း', qaUnitLabel:'အိုဗင် ရွေးပါ *', qaPickDate:'📅 ပြက္ခဒိန်မှ ရက် ရွေးပါ *',
+    qaSaveMore:'💾 သိမ်း + ထပ်ထည့်', qaSaveClose:'✅ သိမ်း + ပိတ်',
+    qaSessionLabel:(n)=>`📋 ထည့်ပြီးသော Task (${n})`,
+    qaDateDisplay:(d,m,y)=>`✅ ရက် ${d} ${m} ${y} ရွေးပြီ`,
+    qaValidate:'အလုပ်အမည် ထည့်ပါ၊ ပြက္ခဒိန်မှ ရက် ရွေးပါ၊ အိုဗင် တစ်ခုကို ရွေးပါ',
+    qaToast:(d,m,y,units)=>`✅ ရက် ${d} ${m} ${y} Task ထည့်ပြီ (${units})`,
+    editTaskBtn:'⚙️ ပြင်ဆင်', deleteTaskBtn:'🗑️ ဖျက်', taskEditSaved:'✅ ပြင်ဆင်ပြီး', taskDeleted:'🗑️ ဖျက်ပြီး',
+    confirmDeleteTask:(name)=>`Task "${name}" ဖျက်မလား?`,
+    teNameTh:'အမည် (ထိုင်း)', teNameEn:'အမည် (EN)', teMethod:'စစ်ဆေးနည်း / စံနှုန်း', teFreq:'ကြိမ်နှုန်း', teSave:'💾 သိမ်းမည်', teCancel:'မလုပ်တော့',
+    teValidate:'⚠️ အမည် ဖြည့်ပါ',
+    months:['ဇန်','ဖေ','မတ်','ဧ','မေ','ဇွန်','ဇူ','ဩ','စက်','အောက်','နို','ဒီ'], dow:['နွေ','လာ','ဂါ','ဟူး','ကြာ','သော','နေ'], sunday:'(ရုံးပိတ်)',
+  },
+  zh:{ flag:'🇨🇳', dash:'仪表盘', cal:'PM日历', all:'全部', allUnits:'全部烤箱', unitFilterTitle:'选择烤箱', freqFilterTitle:'选择频率', showingMonth:'显示月份',
+    stOverdue:'已逾期', stOverdueSub:'Overdue', st30:'即将到期 ≤30天', st60:'需在60天内处理', stNormal:'正常 / 未到期',
+    secOverdue:'🔴 逾期PM任务', sec30:'🟠 即将到期 (≤30天)', sec60:'🟡 需在60天内处理', secNormal:'🟢 正常/未到期', notDoneYet:'尚未处理', doneChipLabel:'已完成', doneSectionTitle:'✅ 已完成（本月）',
+    items:'项', more:'还有', itemsMore:'项',
+    catPM:(f)=>`每 ${f} 个月检查一次`, catSP:'零件更换到期', pmShort:'PM检查', spShort:'更换零件',
+    overdueDays:(n)=>`逾期 ${n} 天`, dueToday:'今天到期', inDays:(n)=>`还剩 ${n} 天`,
+    noTask:'今日无任务', itemsCount:(n)=>`${n} 项检查/更换`,
+    statusOk:'✅ 正常 / OK', statusNg:'❌ 异常 / NG', statusChg:'🔄 已更换',
+    inspector:'👤 检查人姓名', note:'备注/详情...', choosePhoto:'📷 选择照片', save:'💾 保存', edit:'编辑',
+    pleaseSelect:'⚠️ 请先选择状态再保存', saved:'✅ 保存成功', overdueWarn:'⚠️ 已逾期 – 请尽快处理！',
+    abnormalTitle:'⚠️ 发现异常 – 请填写详情', abnormalDetail:'请详细描述问题...', severityLabel:'严重程度',
+    sevLabel:{low:'轻微',med:'中等',high:'严重',crit:'紧急'}, sevIcon:{low:'🟡',med:'🟠',high:'🔴',crit:'⛔'},
+    abnormalRequired:'⚠️ 请填写问题描述并选择严重程度', caCreated:'⚠️ 已创建维修任务！',
+    caSectionTitle:'🔧 维修任务', caPending:'⏳ 待处理', caInprog:'🔨 处理中', caDone:'✅ 已完成', caCreatedAt:'创建时间',
+    legend1:'每1个月', legend2:'每2个月', legend3:'每3个月', legend4:'每4个月', legend6:'每6个月', legendSp:'零件更换到期',
+    spMethod:'根据使用寿命检查/更换零件',
+    hdrTitle:'🔧 Oven Maintenance – 会昌真空镀膜（泰国）有限公司', hdrSub:'点击有颜色标记的日期查看项目并记录结果',
+    summaryLogTitle:'本月检查结果汇总', shortOk:'正常', shortNg:'异常', shortChg:'已更换',
+    adminTitle:'⚙️ 管理员', pinTitle:'输入 PIN 进入管理员模式', pinLogin:'登录', pinCancel:'取消', pinWrong:'PIN 不正确',
+    pinChangeTitle:'🔐 修改 PIN', pinNewPlaceholder:'新 PIN (4-6 位数字)', pinSave:'保存 PIN', pinSaveErr:'⚠️ PIN 至少需要 4 位数字', pinSaved:'✅ PIN 已修改！',
+    pinHint:'💡 如需添加新任务，请前往日历页面，点击所需日期', adminClose:'✕ 关闭', requireLogin:'请先以管理员身份登录',
+    quickAddBtn:'➕ 添加今日任务', quickAddTitle:'➕ 添加新任务',
+    qaThPh:'任务名称 (泰文) *', qaEnPh:'Task Name (EN) *', qaMethodPh:'检查方法 / 标准 (选填)',
+    qaFreqLabel:'频率', qaUnitLabel:'选择烤箱 *', qaPickDate:'📅 从日历选择日期 *',
+    qaSaveMore:'💾 保存 + 继续添加', qaSaveClose:'✅ 保存 + 关闭',
+    qaSessionLabel:(n)=>`📋 已添加任务 (${n})`,
+    qaDateDisplay:(d,m,y)=>`✅ 已选择 ${y}年${m}${d}日`,
+    qaValidate:'请输入任务名称、选择日历日期，并至少选择一台烤箱',
+    qaToast:(d,m,y,units)=>`✅ 已添加 ${d} ${m} ${y} 任务 (${units})`,
+    editTaskBtn:'⚙️ 编辑', deleteTaskBtn:'🗑️ 删除', taskEditSaved:'✅ 修改已保存', taskDeleted:'🗑️ 已删除',
+    confirmDeleteTask:(name)=>`删除任务 "${name}"？`,
+    teNameTh:'任务名 (泰文)', teNameEn:'任务名 (英文)', teMethod:'检查方法 / 标准', teFreq:'频率', teSave:'💾 保存', teCancel:'取消',
+    teValidate:'⚠️ 请填写任务名称',
+    months:['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'], dow:['日','一','二','三','四','五','六'], sunday:'(休息)',
+  },
+};
+let lang = localStorage.getItem('oven_lang') || 'th';
+function L(){ return LANG[lang]; }
+function setLang(l){ lang = l; localStorage.setItem('oven_lang', l); buildLangSwitcher(); buildUnitFilters(); buildFreqFilters(); render(); }
+const FLAG_SVG = {
+  th: `<svg viewBox="0 0 30 20" xmlns="http://www.w3.org/2000/svg"><rect width="30" height="20" fill="#fff"/><rect width="30" height="3.33" y="0" fill="#a51931"/><rect width="30" height="3.33" y="3.33" fill="#fff"/><rect width="30" height="6.67" y="6.67" fill="#2d2a4a"/><rect width="30" height="3.33" y="13.33" fill="#fff"/><rect width="30" height="3.33" y="16.67" fill="#a51931"/></svg>`,
+  en: `<svg viewBox="0 0 30 20" xmlns="http://www.w3.org/2000/svg"><rect width="30" height="20" fill="#012169"/><path d="M0,0 30,20 M30,0 0,20" stroke="#fff" stroke-width="4"/><path d="M0,0 30,20 M30,0 0,20" stroke="#C8102E" stroke-width="1.5"/><path d="M15,0 15,20 M0,10 30,10" stroke="#fff" stroke-width="6"/><path d="M15,0 15,20 M0,10 30,10" stroke="#C8102E" stroke-width="3.2"/></svg>`,
+  my: `<svg viewBox="0 0 30 20" xmlns="http://www.w3.org/2000/svg"><rect width="30" height="6.67" y="0" fill="#fecb00"/><rect width="30" height="6.67" y="6.67" fill="#34b233"/><rect width="30" height="6.67" y="13.33" fill="#ea2839"/><polygon points="15,4 16.2,7.6 20,7.6 16.9,9.8 18.1,13.4 15,11.2 11.9,13.4 13.1,9.8 10,7.6 13.8,7.6" fill="#fff"/></svg>`,
+  zh: `<svg viewBox="0 0 30 20" xmlns="http://www.w3.org/2000/svg"><rect width="30" height="20" fill="#de2910"/><polygon points="5,3 5.9,5.6 8.6,5.6 6.4,7.2 7.2,9.8 5,8.2 2.8,9.8 3.6,7.2 1.4,5.6 4.1,5.6" fill="#ffde00"/><polygon points="10.5,2" fill="#ffde00"/><circle cx="11" cy="2" r="0.7" fill="#ffde00"/><circle cx="12.5" cy="4.5" r="0.7" fill="#ffde00"/><circle cx="12.5" cy="7.5" r="0.7" fill="#ffde00"/><circle cx="11" cy="9.8" r="0.7" fill="#ffde00"/></svg>`,
+};
+function buildLangSwitcher(){
+  const el = document.getElementById('langSwitcher');
+  const labels = {th:'ภาษาไทย', my:'မြန်မာဘာသာ', en:'English', zh:'中文'};
+  el.innerHTML = `<div class="dd-wrap">
+    <div class="dd-btn lang-btn active" onclick="toggleLangDropdown(event)" style="justify-content:center;">${FLAG_SVG[lang]}</div>
+    <div class="dd-menu" id="langDropdownMenu">
+      <div class="dd-title">Language / ภาษา</div>
+      ${Object.keys(LANG).map(k => `<div class="dd-opt" onclick="setLang('${k}')">
+        <span style="width:20px;height:14px;display:inline-flex;border-radius:2px;overflow:hidden;flex-shrink:0;">${FLAG_SVG[k]}</span>${labels[k]||k}
+        ${lang===k?'<span class="dd-check">✓</span>':''}
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+function toggleLangDropdown(e){
+  e.stopPropagation();
+  document.getElementById('langDropdownMenu').classList.toggle('open');
+}
+document.addEventListener('click', () => {
+  const m = document.getElementById('langDropdownMenu');
+  if (m) m.classList.remove('open');
+});
+
+// ================= STATE =================
+let cy = new Date().getFullYear(), cm = new Date().getMonth();
+let view = 'dash';
+let unitFilter = 'all';
+let freqFilter = 'all'; // 'all' | 1 | 2 | 3 | 4 | 6 | 'sp'
+const today = new Date(); today.setHours(0,0,0,0);
+
+const LS_KEY = 'oven_pm_log_v1';
+const LOG = JSON.parse(localStorage.getItem(LS_KEY) || '{}');
+function saveLog(){ localStorage.setItem(LS_KEY, JSON.stringify(LOG)); }
+function logKey(taskId, dateStr){ return `${taskId}__${dateStr}`; }
+
+// ============ Google Apps Script backend sync ============
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbyEAnsaPjLggEdF54UufWuaNfyzgYJyK86LNkuOsOtfT4el_xWtWrw3UckLXRp4kkByNw/exec';
+
+// รวม fetch + timeout (45s) + โยน error ที่อ่านออกได้ ให้เหมือนแพทเทิร์นที่ใช้ได้จริงกับ PVD
+async function gasFetch(url, options, timeoutMs = 45000){
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, { ...options, signal: controller.signal });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    if (data.error) throw new Error(data.error);
+    return data;
+  } catch(e){
+    if (e.name === 'AbortError') throw new Error('หมดเวลารอ (เน็ตช้าเกินไป) — ลองใหม่อีกครั้ง');
+    throw e;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function gasGet(action){
+  // เติม timestamp กันไม่ให้ browser/มือถือ cache ผลลัพธ์เก่าไว้
+  return gasFetch(`${GAS_URL}?action=${encodeURIComponent(action)}&_=${Date.now()}`, { cache: 'no-store' });
+}
+async function gasPost(payload){
+  return gasFetch(GAS_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // avoids CORS preflight on Apps Script
+    body: JSON.stringify(payload),
+  });
+}
+
+function showSyncError(e){ showToast((L().syncError || 'ซิงก์กับเซิร์ฟเวอร์ไม่สำเร็จ (บันทึกไว้ในเครื่องแล้ว)') + (e && e.message ? ': ' + e.message : '')); }
+
+// ============ แสดงรูปที่อัปโหลดผ่าน Drive (โดยไม่พึ่งการแชร์ไฟล์แบบ public) ============
+// รูปที่อัปโหลดแล้วจะถูกเก็บเป็น "id:FILE_ID" (ไม่ใช่ URL ตรง ๆ) เพราะไฟล์ไม่ได้แชร์แบบ public
+// ต้องขอข้อมูลรูป (base64) ผ่านสคริปต์ backend เอง แล้วค่อยแปลงเป็น data URL ใส่ให้ <img>
+const _imgCache = {};
+async function _fetchDriveImage(id){
+  if (_imgCache[id]) return _imgCache[id];
+  try {
+    const data = await gasFetch(`${GAS_URL}?action=getImage&id=${encodeURIComponent(id)}&_=${Date.now()}`, { cache: 'no-store' });
+    if (data && data.base64){
+      const dataUrl = `data:${data.mimeType || 'image/jpeg'};base64,${data.base64}`;
+      _imgCache[id] = dataUrl;
+      return dataUrl;
+    }
+  } catch(e){ console.warn('fetch drive image failed', e); }
+  return null;
+}
+async function _hydrateImg(imgEl){
+  const ref = imgEl.getAttribute('data-drive-ref');
+  if (!ref) return;
+  const id = ref.slice(3); // ตัด 'id:' ออก
+  const dataUrl = await _fetchDriveImage(id);
+  if (dataUrl) imgEl.src = dataUrl;
+  imgEl.removeAttribute('data-drive-ref');
+}
+// เรนเดอร์ <img> — รูปใหม่ใช้ public link ตรงๆ ผ่าน thumbnail CDN ของ Google (โหลดเร็ว, แพทเทิร์นเดียวกับ PVD)
+// ส่วน 'id:FILE_ID' คือรูปเก่าที่เคยอัปโหลดตอนยังเก็บแบบ private ก่อนเปลี่ยนนโยบาย — ยังโหลดผ่านสคริปต์ได้เหมือนเดิมเพื่อไม่ให้รูปเก่าหาย
+// gallery = { key, index } (optional) — ใช้เปิดดูรูปแบบ lightbox พร้อมเลื่อนดูรูปถัดไป/ก่อนหน้าในชุดเดียวกันได้
+function driveImgTag(src, extraAttrs, gallery){
+  extraAttrs = extraAttrs || '';
+  const galAttr = gallery ? `data-gal-key="${gallery.key}" data-gal-idx="${gallery.index}"` : '';
+  if (typeof src === 'string' && src.startsWith('id:')){
+    return `<img data-drive-ref="${src}" ${galAttr} class="lb-clickable" onclick="openImageLightbox(this)" style="cursor:pointer;" ${extraAttrs}>`;
+  }
+  const fid = (typeof src === 'string') && (src.match(/\/d\/([\w-]{20,})/)?.[1] || src.match(/[?&]id=([\w-]{20,})/)?.[1]);
+  const thumbSrc = fid ? `https://lh3.googleusercontent.com/d/${fid}=w400` : src;
+  return `<img src="${thumbSrc}" data-full-src="${src || ''}" ${galAttr} class="lb-clickable" onclick="openImageLightbox(this)" style="cursor:pointer;" ${extraAttrs}>`;
+}
+
+// ============ Lightbox: กดรูปในหน้าเว็บเพื่อดูรูปเต็มจอ พร้อมเลื่อนดูรูปถัดไป/ก่อนหน้า ============
+const _galleryStore = {}; // key -> array of raw src ('id:xxx' หรือ URL) ตามลำดับที่แสดงบนหน้าจอ
+function registerGallery(key, photos){ _galleryStore[key] = photos || []; }
+
+let _lbState = { key: null, idx: 0 };
+
+async function _resolveLightboxSrc(rawSrc){
+  if (typeof rawSrc === 'string' && rawSrc.startsWith('id:')){
+    return await _fetchDriveImage(rawSrc.slice(3));
+  }
+  return rawSrc;
+}
+
+async function _showLightboxAt(idx){
+  const list = _galleryStore[_lbState.key] || [];
+  if (!list.length) return;
+  idx = ((idx % list.length) + list.length) % list.length; // วนกลับไปมาในชุดรูป
+  _lbState.idx = idx;
+  const img = document.getElementById('lightboxImg');
+  img.src = ''; // เคลียร์รูปเก่าก่อนโหลดรูปใหม่
+  const resolved = await _resolveLightboxSrc(list[idx]);
+  if (resolved) img.src = resolved;
+  const showNav = list.length > 1;
+  document.getElementById('lightboxPrev').style.display = showNav ? 'block' : 'none';
+  document.getElementById('lightboxNext').style.display = showNav ? 'block' : 'none';
+}
+
+async function openImageLightbox(imgEl){
+  const galKey = imgEl.getAttribute('data-gal-key');
+  const galIdx = imgEl.getAttribute('data-gal-idx');
+  if (galKey && _galleryStore[galKey]){
+    _lbState.key = galKey;
+    document.getElementById('lightboxOverlay').classList.add('open');
+    await _showLightboxAt(Number(galIdx) || 0);
+    return;
+  }
+  // ไม่มี gallery ผูกไว้ — แสดงรูปเดี่ยว ๆ
+  const ref = imgEl.getAttribute('data-drive-ref');
+  const full = imgEl.getAttribute('data-full-src');
+  const singleKey = '__single__';
+  _galleryStore[singleKey] = [ref || full || imgEl.src];
+  _lbState.key = singleKey;
+  document.getElementById('lightboxOverlay').classList.add('open');
+  await _showLightboxAt(0);
+}
+function closeLightbox(){ document.getElementById('lightboxOverlay').classList.remove('open'); document.getElementById('lightboxImg').src = ''; }
+function lightboxStep(dir){ _showLightboxAt(_lbState.idx + dir); }
+document.addEventListener('keydown', (e) => {
+  if (!document.getElementById('lightboxOverlay').classList.contains('open')) return;
+  if (e.key === 'Escape') closeLightbox();
+  else if (e.key === 'ArrowLeft') lightboxStep(-1);
+  else if (e.key === 'ArrowRight') lightboxStep(1);
+});
+// เฝ้าดู DOM อัตโนมัติ พอมี <img data-drive-ref> โผล่ขึ้นมาใหม่ ก็ไปดึงรูปมาใส่ให้ทันที
+const _driveImgObserver = new MutationObserver(muts => {
+  muts.forEach(m => {
+    m.addedNodes.forEach(node => {
+      if (node.nodeType !== 1) return;
+      if (node.matches && node.matches('img[data-drive-ref]')) _hydrateImg(node);
+      if (node.querySelectorAll) node.querySelectorAll('img[data-drive-ref]').forEach(_hydrateImg);
+    });
+  });
+});
+_driveImgObserver.observe(document.body, { childList:true, subtree:true });
+
+// ย่อ/บีบอัดรูปก่อนอัปโหลด (ไม่ทำกับวิดีโอ/GIF) — แก้ปัญหารูปมือถือไฟล์ใหญ่ทำให้อัปช้า/timeout ระหว่างซิงก์
+function compressDataUrl(dataUrl, mimeType, maxWidth = 1600, quality = 0.75){
+  return new Promise((resolve) => {
+    if (!mimeType || !mimeType.startsWith('image/') || mimeType === 'image/gif'){ resolve(dataUrl); return; }
+    let done = false;
+    const finish = (result) => { if (done) return; done = true; clearTimeout(timer); resolve(result); };
+    // กันเคส Image decode ค้าง (เช่นไฟล์ HEIC/เสียหายที่ไม่ยิง onload หรือ onerror) — ถ้าเกิน 8 วิ ให้ใช้ไฟล์ต้นฉบับแทนแล้วไปต่อ
+    const timer = setTimeout(() => finish(dataUrl), 8000);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        let { width, height } = img;
+        if (width > maxWidth){ height = Math.round(height * maxWidth / width); width = maxWidth; }
+        const canvas = document.createElement('canvas');
+        canvas.width = width; canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+        finish(canvas.toDataURL('image/jpeg', quality));
+      } catch(e){ finish(dataUrl); }
+    };
+    img.onerror = () => finish(dataUrl); // เปิดรูปไม่ได้ ก็ส่งไฟล์เดิมไปแทน ดีกว่าไม่ส่งเลย
+    img.src = dataUrl;
+  });
+}
+
+// อัปโหลดรูป (dataURL base64) ขึ้น Drive แล้วคืน URL แทนที่ base64 เดิม
+async function uploadPhotosToDrive(taskId, dateStr, photos, unitLabelStr){
+  const uploaded = [];
+  for (const p of photos){
+    if (typeof p === 'string' && (p.startsWith('http') || p.startsWith('id:'))){ uploaded.push(p); continue; } // อัปโหลดไปแล้ว (URL เก่าหรือ id: อ้างอิงใหม่)
+    const mType = /^data:(.+?);base64,/.exec(p);
+    if (!mType){ continue; }
+    const compressed = await compressDataUrl(p, mType[1]);
+    const m = /^data:(.+?);base64,(.*)$/.exec(compressed);
+    if (!m){ continue; }
+    try {
+      const result = await gasPost({
+        action: 'uploadFile',
+        taskId, dateStr,
+        machine: unitLabelStr || '',
+        mimeType: m[1],
+        base64: m[2],
+        fileName: `img_${Date.now()}.${(m[1].split('/')[1]||'jpg')}`,
+      });
+      if (result && result.url) uploaded.push(result.url);
+    } catch(e){ console.warn('upload photo failed', e); showSyncError(e); }
+  }
+  return uploaded;
+}
+
+// โหลดข้อมูลจากเซิร์ฟเวอร์ตอนเปิดหน้า แล้ว merge เข้ากับข้อมูลในเครื่อง (เซิร์ฟเวอร์ชนะถ้าขัดแย้งกัน)
+async function syncFromServer(){
+  try {
+    const data = await gasGet('loadAll');
+    if (data.error) throw new Error(data.error);
+    if (data.logs){
+      Object.assign(LOG, data.logs);
+      saveLog();
+    }
+    if (Array.isArray(data.customTasks)){
+      data.customTasks.forEach(ct => {
+        const idx = TASKS.findIndex(t => t.id === ct.id);
+        const task = {
+          id: ct.id, unit: UNITS.find(u=>u.id===ct.machine) || UNITS[0], eq:null, kind:'pm',
+          freqM: Number(ct.freq)||1, install: new Date(ct.day || Date.now()),
+          isCustom:true,
+          overrideName: { th:ct.th, en:ct.en, my:ct.en, zh:ct.en },
+          overrideMethod: { th:ct.std_th||'', en:ct.std_th||'', my:ct.std_th||'', zh:ct.std_th||'' },
+        };
+        if (idx > -1) TASKS[idx] = task; else TASKS.push(task);
+      });
+      saveCustomTasksLS();
+    }
+    render();
+  } catch(e){
+    console.warn('syncFromServer failed', e);
+    throw e;
+  }
+}
+
+// ปุ่มซิงก์ด้วยมือ — กดเมื่อไหร่ก็ดึงข้อมูลล่าสุดจากเซิร์ฟเวอร์ทันที
+async function manualSync(){
+  const btn = document.getElementById('syncBtn');
+  if (btn){ btn.textContent = '⏳'; btn.disabled = true; }
+  try {
+    await syncFromServer();
+    showToast(L().syncDone || 'ซิงก์ข้อมูลล่าสุดแล้ว');
+  } catch(e){
+    showSyncError(e);
+  } finally {
+    if (btn){ btn.textContent = '🔄'; btn.disabled = false; }
+  }
+}
+
+const CA_LS_KEY = 'oven_ca_tasks_v1';
+const CA_TASKS = JSON.parse(localStorage.getItem(CA_LS_KEY) || '{}');
+function saveCA(){ localStorage.setItem(CA_LS_KEY, JSON.stringify(CA_TASKS)); }
+function updateCAStatus(caId, status){ if (CA_TASKS[caId]){ CA_TASKS[caId].caStatus = status; saveCA(); render(); } }
+
+// ================= INIT UI =================
+function buildUnitFilters(){
+  const row = document.getElementById('unitFilterRow');
+  const l = L();
+  const opts = [{id:'all', label:l.allUnits, color:'#2563eb'}, ...UNITS.map(u=>({id:u.id, label:unitLabel(u), color:u.color}))];
+  const current = opts.find(o=>o.id===unitFilter) || opts[0];
+  row.innerHTML = `<div class="dd-wrap">
+    <div class="dd-btn${unitFilter!=='all'?' has-filter':''}" onclick="toggleUnitDropdown(event)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="2" y1="4" x2="14" y2="4"/><line x1="4" y1="8" x2="12" y2="8"/><line x1="6" y1="12" x2="10" y2="12"/></svg>${current.label}</div>
+    <div class="dd-menu" id="unitDropdownMenu">
+      <div class="dd-title">${l.unitFilterTitle}</div>
+      ${opts.map(o => `<div class="dd-opt" onclick="setUnitFilter('${o.id}')">
+        <span class="dd-dot" style="background:${o.color}"></span>${o.label}
+        ${unitFilter===o.id?'<span class="dd-check">✓</span>':''}
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+function toggleUnitDropdown(e){
+  e.stopPropagation();
+  document.getElementById('unitDropdownMenu').classList.toggle('open');
+}
+document.addEventListener('click', () => {
+  const m = document.getElementById('unitDropdownMenu');
+  if (m) m.classList.remove('open');
+});
+function setUnitFilter(id){ unitFilter = id; buildUnitFilters(); render(); }
+
+function buildFreqFilters(){
+  const row = document.getElementById('freqFilterRow');
+  const l = L();
+  const opts = [
+    {id:'all', label:l.all, color:'#2563eb'},
+    {id:1, label:'1M', color:'var(--c1m)'},
+    {id:2, label:'2M', color:'var(--c2m)'},
+    {id:3, label:'3M', color:'var(--c3m)'},
+    {id:4, label:'4M', color:'var(--c4m)'},
+    {id:6, label:'6M', color:'var(--c6m)'},
+  ];
+  const current = opts.find(o=>o.id===freqFilter) || opts[0];
+  row.innerHTML = `<div class="dd-wrap">
+    <div class="dd-btn${freqFilter!=='all'?' has-filter':''}" onclick="toggleFreqDropdown(event)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="2" y1="4" x2="14" y2="4"/><line x1="4" y1="8" x2="12" y2="8"/><line x1="6" y1="12" x2="10" y2="12"/></svg>${current.label}</div>
+    <div class="dd-menu" id="freqDropdownMenu">
+      <div class="dd-title">${l.freqFilterTitle}</div>
+      ${opts.map(o => `<div class="dd-opt" onclick="setFreqFilter('${o.id}')">
+        <span class="dd-dot" style="background:${o.color}"></span>${o.label}
+        ${freqFilter==o.id?'<span class="dd-check">✓</span>':''}
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+function toggleFreqDropdown(e){
+  e.stopPropagation();
+  document.getElementById('freqDropdownMenu').classList.toggle('open');
+}
+document.addEventListener('click', () => {
+  const m = document.getElementById('freqDropdownMenu');
+  if (m) m.classList.remove('open');
+});
+function setFreqFilter(id){
+  freqFilter = (id==='all' || id==='sp') ? id : Number(id);
+  buildFreqFilters(); render();
+}
+
+// ================= MONTH DROPDOWN =================
+let ddYear = cy;
+function buildMonthDropdown(){
+  const l = L();
+  ddYear = cy;
+  document.getElementById('monthDDYearLabel').textContent = lang==='th' ? ddYear+543 : ddYear;
+  const grid = document.getElementById('monthDDGrid');
+  grid.innerHTML = l.months.map((m,i) => {
+    const isCur = (i===cm && ddYear===cy);
+    return `<div class="dd-opt" style="justify-content:center;text-align:center;${isCur?'background:var(--accent);color:#fff;':''}" onclick="event.stopPropagation();selectMonth(${i})">${m}</div>`;
+  }).join('');
+}
+function shiftDDYear(delta){
+  ddYear += delta;
+  document.getElementById('monthDDYearLabel').textContent = lang==='th' ? ddYear+543 : ddYear;
+  const l = L();
+  const grid = document.getElementById('monthDDGrid');
+  grid.innerHTML = l.months.map((m,i) => {
+    const isCur = (i===cm && ddYear===cy);
+    return `<div class="dd-opt" style="justify-content:center;text-align:center;${isCur?'background:var(--accent);color:#fff;':''}" onclick="event.stopPropagation();selectMonth(${i})">${m}</div>`;
+  }).join('');
+}
+function selectMonth(m){
+  cm = m; cy = ddYear;
+  document.getElementById('monthDropdownMenu').classList.remove('open');
+  render();
+}
+function toggleMonthDropdown(e){
+  e.stopPropagation();
+  buildMonthDropdown();
+  document.getElementById('monthDropdownMenu').classList.toggle('open');
+}
+document.addEventListener('click', () => {
+  const m = document.getElementById('monthDropdownMenu');
+  if (m) m.classList.remove('open');
+});
+function setView(v){
+  view = v;
+  document.getElementById('tab-dash').classList.toggle('active', v==='dash');
+  document.getElementById('tab-cal').classList.toggle('active', v==='cal');
+  document.getElementById('mainControls').style.display = v==='admin' ? 'none' : '';
+  render();
+}
+function navMonth(delta){ const d = addMonths(new Date(cy,cm,1), delta); cy=d.getFullYear(); cm=d.getMonth(); render(); }
+function toggleDark(){ document.body.classList.toggle('dark'); document.getElementById('darkBtn').textContent = document.body.classList.contains('dark') ? '☀️' : '🌙'; localStorage.setItem('oven_dark', document.body.classList.contains('dark')?'1':'0'); }
+if (localStorage.getItem('oven_dark')==='1'){ document.body.classList.add('dark'); document.getElementById('darkBtn').textContent='☀️'; }
+
+function updateMonthLabel(){
+  const year = lang==='th' ? cy+543 : cy;
+  document.getElementById('monthLabel').textContent = `${L().months[cm]} ${year}`;
+  document.getElementById('tabDashLabel').textContent = L().dash;
+  document.getElementById('tabCalLabel').textContent = L().cal;
+  document.getElementById('hdrTitle').textContent = L().hdrTitle;
+  document.getElementById('hdrSub').textContent = L().hdrSub;
+}
+
+function filteredTasks(){
+  let arr = unitFilter==='all' ? TASKS : TASKS.filter(t=>t.unit.id===unitFilter);
+  if (freqFilter !== 'all'){
+    arr = freqFilter === 'sp' ? arr.filter(t=>t.kind==='sp') : arr.filter(t=>t.kind==='pm' && t.freqM===freqFilter);
+  }
+  return arr;
+}
+
+// ================= DASHBOARD =================
+function computeDashboardData(){
+  const tasks = filteredTasks();
+  const buckets = {overdue:[], due30:[], due60:[], normal:[], done:[]};
+  const monthStart = new Date(cy, cm, 1);
+  const monthEnd = new Date(cy, cm+1, 0);
+  tasks.forEach(t => {
+    // แสดงเฉพาะงานที่ครบกำหนดภายในเดือนที่กำลังดูอยู่ (เดือนเดียวกับปฏิทิน) ให้สัมพันธ์กับหน้า Calendar
+    occurrencesInMonth(t, cy, cm).forEach(due => {
+      const diff = Math.floor((due - today)/86400000);
+      const logged = LOG[logKey(t.id, dstr(due))];
+      const item = {t, due, diff, logged};
+      if (logged) { buckets.done.push(item); return; }
+      if (diff < 0) buckets.overdue.push(item);
+      else if (diff <= 30) buckets.due30.push(item);
+      else if (diff <= 60) buckets.due60.push(item);
+      else buckets.normal.push(item);
+    });
+  });
+  Object.values(buckets).forEach(arr => arr.sort((a,b)=>a.diff-b.diff));
+  return buckets;
+}
+
+let dashFilter = 'all'; // 'all' | 'pending' | 'done'
+function setDashFilter(f){
+  dashFilter = (dashFilter === f) ? 'all' : f;
+  renderDash();
+}
+
+function renderDash(){
+  const b = computeDashboardData();
+  const l = L();
+  const showAll = dashFilter === 'all';
+  const showPending = dashFilter === 'pending';
+  const showDoneOnly = dashFilter === 'done';
+  let html = `<div class="month-display">📅 ${l.showingMonth}: <b>${(L().monthsFull||L().months)[cm]} ${lang==='th'?cy+543:cy}</b></div>`;
+  html += `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
+    <div class="chip pm-chip${showPending?' active':''}" onclick="setDashFilter('pending')">⏳ ${l.notDoneYet||'ยังไม่ดำเนินการ'}</div>
+    <div class="chip pm-chip${showDoneOnly?' active':''}" onclick="setDashFilter('done')">✅ ${l.doneChipLabel||'ดำเนินการแล้ว'}</div>
+  </div>`;
+  html += `<div class="stat-grid">
+    <div class="stat-card red"><div class="stat-dot dot-red"></div><div class="stat-num red">${b.overdue.length}</div><div class="stat-label">${l.stOverdue}</div></div>
+    <div class="stat-card orange"><div class="stat-dot dot-orange"></div><div class="stat-num orange">${b.due30.length}</div><div class="stat-label">${l.st30}</div></div>
+    <div class="stat-card yellow"><div class="stat-dot dot-yellow"></div><div class="stat-num yellow">${b.due60.length}</div><div class="stat-label">${l.st60}</div></div>
+    <div class="stat-card green"><div class="stat-dot dot-green"></div><div class="stat-num green">${b.normal.length}</div><div class="stat-label">${l.stNormal}</div></div>
+  </div>`;
+
+  // สรุปผลตรวจเดือนนี้ (นับจากรายการที่บันทึกผลแล้ว)
+  let okC=0, ngC=0, chgC=0;
+  b.done.forEach(({logged}) => {
+    if (logged.status==='OK') okC++;
+    else if (logged.status==='NG') ngC++;
+    else if (logged.status==='CHG') chgC++;
+  });
+  html += `<div class="summary-bar"><span>${l.summaryLogTitle}:</span>
+    <span class="result-chip ok">🟢 ${l.shortOk} <b>${okC}</b> ${l.items}</span>
+    <span class="result-chip ng">🔴 ${l.shortNg} <b>${ngC}</b> ${l.items}</span>
+    <span class="result-chip chg">🟡 ${l.shortChg} <b>${chgC}</b> ${l.items}</span>
+  </div>`;
+
+  const openCA = Object.values(CA_TASKS).filter(c => c.caStatus !== 'done');
+  if (openCA.length){
+    html += `<div class="group-header"><div class="group-title">${l.caSectionTitle}</div><div class="group-count">${openCA.length} ${l.items}</div></div>`;
+    openCA.sort((a,b)=> (b.createdAt||'').localeCompare(a.createdAt||'')).forEach(ca => {
+      const statusLabel = ca.caStatus==='pending' ? l.caPending : ca.caStatus==='inprog' ? l.caInprog : l.caDone;
+      html += `<div class="ca-row">
+        <div class="ca-dot"></div>
+        <div class="ca-info">
+          <div class="ca-name">${ca.taskName}</div>
+          <div class="ca-detail">${l.sevIcon[ca.severity]||''} ${ca.detail}</div>
+          <div class="ca-detail">${l.caCreatedAt}: ${ca.createdAt}</div>
+          <select class="ca-status-sel" onchange="updateCAStatus('${ca.id}', this.value)">
+            <option value="pending" ${ca.caStatus==='pending'?'selected':''}>${l.caPending}</option>
+            <option value="inprog" ${ca.caStatus==='inprog'?'selected':''}>${l.caInprog}</option>
+            <option value="done" ${ca.caStatus==='done'?'selected':''}>${l.caDone}</option>
+          </select>
+        </div>
+      </div>`;
+    });
+  }
+
+  function section(title, arr, cls){
+    if (!arr.length) return '';
+    function rowHTML({t,due,diff}){
+      const logged = LOG[logKey(t.id, dstr(due))];
+      const pillTxt = diff < 0 ? l.overdueDays(Math.abs(diff)) : diff===0 ? l.dueToday : l.inDays(diff);
+      const overdue = diff < 0;
+      const badgeStyle = overdue
+        ? `background:${t.unit.color};border-color:${t.unit.color};color:#fff;`
+        : `color:${t.unit.color};border-color:${t.unit.color};background:color-mix(in srgb, ${t.unit.color} 12%, transparent);`;
+      return `<div class="task-row ${cls}" onclick="openDay('${dstr(due)}')">
+        <div class="tr-left">
+          <div class="tr-badges"><span class="tr-unit" style="${badgeStyle}">${unitLabel(t.unit)}</span><span class="tr-cat">${t.kind==='sp'?l.spShort:l.pmShort}</span>${logged?`<span class="tr-cat">✅ ${logged.status}</span>`:''}</div>
+          <div class="tr-name">${taskName(t)}</div>
+          <div class="tr-sub">${taskMethod(t)}</div>
+          ${overdue?`<div class="tag" style="background:rgba(220,38,38,.12);color:#dc2626;margin-top:5px;">${l.overdueWarn}</div>`:''}
+        </div>
+        <div class="tr-right">
+          <span class="tr-pill pill-${cls}">${pillTxt}</span>
+          <div class="tr-date">${fmtDate(due)}</div>
+          <div style="font-size:9px;color:var(--accent);margin-top:3px;opacity:.7;">📅</div>
+        </div>
+      </div>`;
+    }
+    let body = '';
+    if (unitFilter === 'all') {
+      UNITS.forEach(u => {
+        const uArr = arr.filter(e => e.t.unit.id === u.id);
+        if (!uArr.length) return;
+        body += `<div class="unit-subheader">
+          <span class="unit-subbadge" style="background:${u.color}">${unitLabel(u)}</span>
+          <span class="unit-subcount">${uArr.length} ${l.items}</span>
+          <button class="unit-subcal" style="border-color:${u.color};color:${u.color};" onclick="event.stopPropagation();setUnitFilter('${u.id}');setView('cal');">📅 ${l.tabCal||'ปฏิทิน'}</button>
+        </div>`;
+        body += uArr.map(rowHTML).join('');
+      });
+    } else {
+      body = arr.map(rowHTML).join('');
+    }
+    return `<div class="group-header"><div class="group-title">${title} (${arr.length})</div></div>${body}`;
+  }
+
+  // === รายการที่ยังไม่ดำเนินการ ===
+  if (showAll || showPending) {
+    html += section(l.secOverdue, b.overdue, 'red');
+    html += section(l.sec30, b.due30, 'orange');
+    html += section(l.sec60, b.due60, 'yellow');
+    html += section(l.secNormal, b.normal.slice(0,20), 'green');
+    if (b.normal.length>20) html += `<div class="notask">... ${l.more} ${b.normal.length-20} ${l.itemsMore}</div>`;
+  }
+
+  // === รายการที่ดำเนินการแล้ว (กดดูรายละเอียดของแต่ละรายการ) ===
+  if ((showAll || showDoneOnly) && b.done.length) {
+    html += `<div class="group-header"><div class="group-title">${l.doneSectionTitle||'✅ ดำเนินการแล้ว'}</div><div class="group-count">${b.done.length} ${l.items}</div></div>`;
+    b.done.forEach(({t,due,logged}) => {
+      const badgeCls = logged.status==='OK'?'badge-ok':logged.status==='NG'?'badge-ng':'badge-chg';
+      html += `<div class="done-task-row" style="cursor:pointer" onclick="openSingleTaskDetail('${t.id}','${dstr(due)}')">
+        <span style="font-size:14px">✅</span>
+        <div style="flex:1">
+          <div class="tr-badges" style="margin-bottom:2px;"><span class="tr-unit" style="color:${t.unit.color};border-color:${t.unit.color};background:color-mix(in srgb, ${t.unit.color} 12%, transparent);">${unitLabel(t.unit)}</span></div>
+          <div class="tr-name">${taskName(t)}</div>
+          <div class="tr-sub">${taskMethod(t)} · ${fmtDate(due)}</div>
+          ${logged.inspector?`<div style="font-size:10px;color:var(--muted)">👤 ${logged.inspector}</div>`:''}
+          ${logged.abDetail?`<div style="font-size:10px;color:var(--ng)">⚠️ ${logged.abDetail}</div>`:''}
+        </div>
+        <span class="status-badge ${badgeCls}">${logged.status}</span>
+      </div>`;
+    });
+  }
+
+  document.getElementById('viewRoot').innerHTML = html;
+}
+
+// ================= CALENDAR =================
+function renderCal(){
+  const tasks = filteredTasks();
+  const l = L();
+  let legend = `<div class="cal-legend">` + UNITS.map(u =>
+    `<div class="li"><span class="ld" style="background:${u.color}"></span>${unitLabel(u)}</div>`
+  ).join('') + `</div>`;
+
+  const firstDow = new Date(cy,cm,1).getDay();
+  const daysInMonth = new Date(cy,cm+1,0).getDate();
+
+  // map day -> occurrences
+  const dayMap = {};
+  tasks.forEach(t => {
+    occurrencesInMonth(t, cy, cm).forEach(d => {
+      const day = d.getDate();
+      (dayMap[day] = dayMap[day] || []).push(t);
+    });
+  });
+
+  let grid = `<div class="cal-grid">` + l.dow.map(d=>`<div class="cal-dh">${d}</div>`).join('');
+  for (let i=0;i<firstDow;i++) grid += `<div class="cal-cell empty"></div>`;
+  for (let day=1; day<=daysInMonth; day++){
+    const dateObj = new Date(cy,cm,day);
+    const isToday = sameDay(dateObj, today);
+    const items = dayMap[day] || [];
+    const hasOverdue = items.length && dateObj < today;
+    const unitDots = [...new Map(items.map(t => [t.unit.id, t.unit.color])).values()]
+      .map(c => `<span class="unit-dot" style="background:${c}"></span>`).join('');
+    let pills = items.slice(0,3).map(t => {
+      const c = t.unit.color;
+      const isOvd = dateObj < today;
+      const bg = isOvd ? 'rgba(220,38,38,.18)' : `color-mix(in srgb, ${c} 20%, transparent)`;
+      const txt = isOvd ? '#dc2626' : c;
+      const border = isOvd ? '#dc2626' : c;
+      return `<div class="task-pill" style="background:${bg};color:${txt};border-left:3px solid ${border}">${t.unit.id} · ${taskName(t)}</div>`;
+    }).join('');
+    const more = items.length>3 ? `<div class="more">+${items.length-3}</div>` : '';
+    const dow = dateObj.getDay();
+    const isSunday = dow===0 || isHoliday(dateObj);
+    grid += `<div class="cal-cell ${isToday?'today':''} ${hasOverdue?'has-overdue':''} ${isSunday?'sunday':''}" ${isSunday?'':`onclick="openDay('${dstr(dateObj)}')"`}>
+      <div class="day-num">${day}${isSunday?` <span style="font-size:8px;color:var(--ng)">${l.sunday}</span>`:''}</div>${unitDots?`<div class="unit-dots">${unitDots}</div>`:''}${pills}${more}
+    </div>`;
+  }
+  grid += `</div>`;
+
+  document.getElementById('viewRoot').innerHTML = legend + grid;
+}
+
+// ================= DAY MODAL =================
+function openDay(dateStr){
+  const [y,m,d] = dateStr.split('-').map(Number);
+  const dateObj = new Date(y, m-1, d);
+  cy = dateObj.getFullYear(); cm = dateObj.getMonth();
+  if (view !== 'cal') setView('cal'); else render();
+  const tasks = filteredTasks();
+  const items = [];
+  tasks.forEach(t => {
+    occurrencesInMonth(t, dateObj.getFullYear(), dateObj.getMonth()).forEach(occ => {
+      if (sameDay(occ, dateObj)) items.push(t);
+    });
+  });
+
+  document.getElementById('modalDate').textContent = fmtDate(dateObj);
+  document.getElementById('modalSub').textContent = L().itemsCount(items.length);
+
+  const qaBtn = `<button class="qa-toggle-btn" onclick="toggleQuickAdd('${dateStr}')" id="quickAddBtn">${L().quickAddBtn}</button><div id="quickAddForm"></div>`;
+  if (!items.length){
+    document.getElementById('modalBody').innerHTML = `<div class="notask">${L().noTask}</div>${qaBtn}`;
+  } else {
+    document.getElementById('modalBody').innerHTML = items.map(t => renderTaskCard(t, dateStr)).join('') + qaBtn;
+  }
+  document.getElementById('overlay').classList.add('open');
+}
+function closeModal(){ document.getElementById('overlay').classList.remove('open'); }
+
+function openSingleTaskDetail(taskId, dateStr){
+  const t = TASKS.find(x=>x.id===taskId);
+  if (!t) return openDay(dateStr);
+  const [y,m,d] = dateStr.split('-').map(Number);
+  const dateObj = new Date(y, m-1, d);
+  document.getElementById('modalDate').textContent = fmtDate(dateObj);
+  document.getElementById('modalSub').textContent = L().itemsCount(1);
+  document.getElementById('modalBody').innerHTML = renderTaskCard(t, dateStr);
+  document.getElementById('overlay').classList.add('open');
+}
+
+function renderTaskCard(t, dateStr){
+  const l = L();
+  const k = logKey(t.id, dateStr);
+  const saved = LOG[k];
+  const cls = t.kind==='sp' ? 'csp' : (FREQ_COLOR[t.freqM] || 'c1m');
+  const catLabel = t.kind==='sp' ? l.catSP : l.catPM(t.freqM);
+
+  let logHtml;
+  if (saved && !saved._editing){
+    const badgeCls = saved.status==='OK'?'badge-ok':saved.status==='NG'?'badge-ng':'badge-chg';
+    const galKeySaved = `saved_${t.id}_${dateStr}`;
+    registerGallery(galKeySaved, saved.photos||[]);
+    const thumbs = (saved.photos||[]).map((src,i) => `<div class="log-media-thumb">${driveImgTag(src, '', {key:galKeySaved, index:i})}</div>`).join('');
+    logHtml = `<div class="log-saved">
+      <div class="log-saved-top"><span class="status-badge ${badgeCls}">${saved.status}${saved.severity?` ${l.sevIcon[saved.severity]||''}`:''}</span>
+      <button class="log-edit-btn" onclick="enterEdit('${t.id}','${dateStr}')">${l.edit}</button></div>
+      ${saved.inspector?`<div style="font-size:10px;color:var(--muted);margin-bottom:2px;">👤 ${saved.inspector}</div>`:''}
+      ${saved.abDetail?`<div class="log-comment" style="color:#dc2626">⚠️ ${saved.abDetail}</div>`:''}
+      ${saved.comment?`<div class="log-comment">${saved.comment}</div>`:''}
+      ${thumbs?`<div class="log-media">${thumbs}</div>`:''}
+    </div>`;
+  } else {
+    const cur = saved || {};
+    logHtml = `<div class="log-status">
+      <button class="sbtn ok ${cur.status==='OK'?'sel':''}" onclick="setStatus('${t.id}','${dateStr}','OK')">${l.statusOk}</button>
+      <button class="sbtn ng ${cur.status==='NG'?'sel':''}" onclick="setStatus('${t.id}','${dateStr}','NG')">${l.statusNg}</button>
+      <button class="sbtn chg ${cur.status==='CHG'?'sel':''}" onclick="setStatus('${t.id}','${dateStr}','CHG')">${l.statusChg}</button>
+    </div>
+    <div id="abnormal-${t.id}-${dateStr}" style="display:${cur.status==='NG'?'block':'none'};background:rgba(220,38,38,.06);border:1px solid #dc2626;border-radius:8px;padding:10px;margin-bottom:8px;">
+      <div style="font-size:11px;font-weight:700;color:#dc2626;margin-bottom:6px;">${l.abnormalTitle}</div>
+      <textarea class="comment-box" id="abdetail-${t.id}-${dateStr}" rows="2" placeholder="${l.abnormalDetail}">${cur.abDetail||''}</textarea>
+      <div style="font-size:10px;color:var(--muted);margin:6px 0 4px;">${l.severityLabel}</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        ${['low','med','high','crit'].map(s=>`<button class="sev-btn ${cur.severity===s?'sel':''}" data-sev="${s}" onclick="setSeverity('${t.id}','${dateStr}','${s}')">${l.sevIcon[s]} ${l.sevLabel[s]}</button>`).join('')}
+      </div>
+    </div>
+    <input class="finput" id="insp-${t.id}-${dateStr}" placeholder="${l.inspector}" value="${cur.inspector||''}">
+    <textarea class="comment-box" rows="2" id="cmt-${t.id}-${dateStr}" placeholder="${l.note}">${cur.comment||''}</textarea>
+    <div class="media-preview" id="prev-${t.id}-${dateStr}">${(()=>{const gk=`prev_${t.id}_${dateStr}`;registerGallery(gk,cur.photos||[]);return (cur.photos||[]).map((src,i)=>`<div class="media-thumb">${driveImgTag(src,'',{key:gk,index:i})}<button class="del-btn" onclick="delPhoto('${t.id}','${dateStr}',${i})">✕</button></div>`).join('');})()}</div>
+    <label class="upload-btn">${l.choosePhoto}<input type="file" accept="image/*" multiple onchange="addPhoto('${t.id}','${dateStr}',this.files)"></label>
+    <button class="save-btn" style="margin-top:8px;" onclick="saveTaskLog('${t.id}','${dateStr}')">${l.save}</button>`;
+  }
+
+  const adminActions = adminUnlocked ? `<div class="task-admin-actions">
+      <button class="log-edit-btn" onclick="toggleTaskEdit('${t.id}','${dateStr}')">${l.editTaskBtn}</button>
+      <button class="log-edit-btn" style="color:var(--ng);" onclick="deleteTaskInstance('${t.id}','${dateStr}')">${l.deleteTaskBtn}</button>
+    </div>` : '';
+
+  return `<div class="tc" id="card-${t.id}-${dateStr}">
+    <div class="tc-top">
+      <div class="td" style="background:var(--${cls})"></div>
+      <div class="tc-info">
+        <div style="display:flex;align-items:flex-start;">
+          <div style="flex:1;">
+            <div class="tn">${unitLabel(t.unit)} — ${taskName(t)}</div>
+            <div class="tn-sub">${taskMethod(t)}</div>
+            <span class="tag cat">${catLabel}</span>
+          </div>
+          ${adminActions}
+        </div>
+        <div id="task-edit-${t.id}-${dateStr}"></div>
+      </div>
+    </div>
+    <div class="tc-log">${logHtml}</div>
+  </div>`;
+}
+
+// ============ ADMIN: edit / delete a task instance ============
+function toggleTaskEdit(taskId, dateStr){
+  const el = document.getElementById(`task-edit-${taskId}-${dateStr}`);
+  if (!el) return;
+  if (el.innerHTML){ el.innerHTML=''; return; }
+  const t = TASKS.find(x=>x.id===taskId);
+  if (!t) return;
+  const l = L();
+  el.innerHTML = `<div class="task-edit-form">
+    <div style="display:flex;flex-direction:column;gap:6px;">
+      <input class="qa-field" id="te-th-${taskId}" value="${(t.overrideName?t.overrideName.th:eqName(t.eq))||''}" placeholder="${l.teNameTh}">
+      <input class="qa-field" id="te-en-${taskId}" value="${(t.overrideName?t.overrideName.en:(t.eq?t.eq.name.en:''))||''}" placeholder="${l.teNameEn}">
+      <input class="qa-field" id="te-method-${taskId}" value="${(t.overrideMethod?t.overrideMethod.th:(t.eq?eqMethod(t.eq):''))||''}" placeholder="${l.teMethod}">
+      <select class="qa-field" id="te-freq-${taskId}">
+        ${[1,2,3,4,6].map(f=>`<option value="${f}" ${t.freqM===f?'selected':''}>${f}M</option>`).join('')}
+      </select>
+      <div style="display:flex;gap:6px;">
+        <button class="admin-btn primary" style="flex:1" onclick="saveTaskEditConfirm('${taskId}','${dateStr}')">${l.teSave}</button>
+        <button class="admin-btn ghost" style="flex:1" onclick="document.getElementById('task-edit-${taskId}-${dateStr}').innerHTML=''">${l.teCancel}</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function saveTaskEditConfirm(taskId, dateStr){
+  const t = TASKS.find(x=>x.id===taskId);
+  if (!t) return;
+  const l = L();
+  const th = document.getElementById(`te-th-${taskId}`)?.value?.trim();
+  const en = document.getElementById(`te-en-${taskId}`)?.value?.trim();
+  const method = document.getElementById(`te-method-${taskId}`)?.value?.trim() || '';
+  const freqM = parseInt(document.getElementById(`te-freq-${taskId}`)?.value) || t.freqM;
+  if (!th || !en){ showToast(l.teValidate); return; }
+
+  t.overrideName = { th, en, my:en, zh:en };
+  t.overrideMethod = { th:method, en:method, my:method, zh:method };
+  t.freqM = freqM;
+
+  if (t.isCustom){
+    saveCustomTasksLS();
+    gasPost({
+      action: 'saveCustomTask',
+      data: { id:taskId, th, en, cat:'PM', freq: freqM, machine: t.unit.id, day: t.install.toISOString(), std_th: method }
+    }).catch(showSyncError);
+  } else {
+    const edits = loadEditedTasksLS();
+    edits[taskId] = { nameTh:th, nameEn:en, methodTh:method, methodEn:method, freqM };
+    saveEditedTasksLS(edits);
+  }
+  showToast(l.taskEditSaved);
+  document.getElementById(`card-${taskId}-${dateStr}`).outerHTML = renderTaskCard(t, dateStr);
+  render();
+}
+
+function deleteTaskInstance(taskId, dateStr){
+  const t = TASKS.find(x=>x.id===taskId);
+  if (!t) return;
+  const l = L();
+  const name = `${unitLabel(t.unit)} — ${taskName(t)}`;
+  if (!confirm(l.confirmDeleteTask(name))) return;
+
+  const idx = TASKS.findIndex(x=>x.id===taskId);
+  if (idx > -1) TASKS.splice(idx, 1);
+
+  if (t.isCustom){
+    saveCustomTasksLS();
+  } else {
+    const deleted = loadDeletedTasksLS();
+    if (!deleted.includes(taskId)) deleted.push(taskId);
+    saveDeletedTasksLS(deleted);
+    const edits = loadEditedTasksLS();
+    delete edits[taskId];
+    saveEditedTasksLS(edits);
+  }
+  if (t.isCustom){
+    gasPost({ action:'deleteCustomTask', id: taskId }).catch(showSyncError);
+  }
+  showToast(l.taskDeleted);
+  openDay(dateStr);
+  render();
+}
+
+let pendingStatus = {};
+let pendingSeverity = {};
+function setStatus(taskId, dateStr, status){
+  pendingStatus[`${taskId}__${dateStr}`] = status;
+  document.querySelectorAll(`#card-${taskId}-${dateStr} .sbtn`).forEach(b=>b.classList.remove('sel'));
+  const map = {OK:'ok', NG:'ng', CHG:'chg'};
+  document.querySelector(`#card-${taskId}-${dateStr} .sbtn.${map[status]}`).classList.add('sel');
+  const ab = document.getElementById(`abnormal-${taskId}-${dateStr}`);
+  if (ab) ab.style.display = status==='NG' ? 'block' : 'none';
+}
+function setSeverity(taskId, dateStr, sev){
+  pendingSeverity[`${taskId}__${dateStr}`] = sev;
+  document.querySelectorAll(`#abnormal-${taskId}-${dateStr} .sev-btn`).forEach(b=>b.classList.remove('sel'));
+  document.querySelector(`#abnormal-${taskId}-${dateStr} .sev-btn[data-sev="${sev}"]`).classList.add('sel');
+}
+let pendingPhotos = {};
+function addPhoto(taskId, dateStr, files){
+  const key = `${taskId}__${dateStr}`;
+  pendingPhotos[key] = pendingPhotos[key] || (LOG[logKey(taskId,dateStr)]?.photos ? [...LOG[logKey(taskId,dateStr)].photos] : []);
+  const readers = [...files].map(f => new Promise(res => {
+    const r = new FileReader();
+    r.onload = e => res(e.target.result);
+    r.readAsDataURL(f);
+  }));
+  Promise.all(readers).then(results => {
+    pendingPhotos[key].push(...results);
+    renderPhotoPreview(taskId, dateStr);
+  });
+}
+function delPhoto(taskId, dateStr, idx){
+  const key = `${taskId}__${dateStr}`;
+  const arr = pendingPhotos[key] || (LOG[logKey(taskId,dateStr)]?.photos ? [...LOG[logKey(taskId,dateStr)].photos] : []);
+  arr.splice(idx,1);
+  pendingPhotos[key] = arr;
+  renderPhotoPreview(taskId, dateStr);
+}
+function renderPhotoPreview(taskId, dateStr){
+  const key = `${taskId}__${dateStr}`;
+  const arr = pendingPhotos[key] || [];
+  const el = document.getElementById(`prev-${taskId}-${dateStr}`);
+  const gk = `prev_${taskId}_${dateStr}`;
+  registerGallery(gk, arr);
+  if (el) el.innerHTML = arr.map((src,i)=>`<div class="media-thumb">${driveImgTag(src,'',{key:gk,index:i})}<button class="del-btn" onclick="delPhoto('${taskId}','${dateStr}',${i})">✕</button></div>`).join('');
+}
+
+async function saveTaskLog(taskId, dateStr){
+  const key = `${taskId}__${dateStr}`;
+  const status = pendingStatus[key];
+  if (!status){ showToast(L().pleaseSelect); return; }
+  let abDetail = '', severity = '';
+  if (status === 'NG'){
+    abDetail = document.getElementById(`abdetail-${taskId}-${dateStr}`)?.value.trim() || '';
+    severity = pendingSeverity[key] || '';
+    if (!abDetail || !severity){ showToast(L().abnormalRequired); return; }
+  }
+  const inspector = document.getElementById(`insp-${taskId}-${dateStr}`).value.trim();
+  const comment = document.getElementById(`cmt-${taskId}-${dateStr}`).value.trim();
+  let photos = pendingPhotos[key] || (LOG[logKey(taskId,dateStr)]?.photos || []);
+  // อัปโหลดรูปที่ยังเป็น base64 (ถ่ายใหม่) ขึ้น Drive ก่อน แล้วแทนที่ด้วย URL — ส่งชื่อตู้อบไปด้วยเพื่อให้แยกโฟลเดอร์ตามตู้
+  const tForUpload = TASKS.find(x=>x.id===taskId);
+  photos = await uploadPhotosToDrive(taskId, dateStr, photos, tForUpload ? unitLabel(tForUpload.unit) : '');
+  LOG[logKey(taskId,dateStr)] = { status, inspector, comment, photos, abDetail, severity, savedAt: new Date().toISOString() };
+  saveLog();
+  if (status === 'NG'){
+    const t = TASKS.find(x=>x.id===taskId);
+    const caId = `ca-${Date.now()}`;
+    CA_TASKS[caId] = { id: caId, taskId, dateStr, taskName: `${unitLabel(t.unit)} — ${taskName(t)}`, detail: abDetail, severity, caStatus: 'pending', createdAt: new Date().toLocaleString() };
+    saveCA();
+    showToast(L().caCreated);
+  }
+  const t = TASKS.find(x=>x.id===taskId);
+  document.getElementById(`card-${taskId}-${dateStr}`).outerHTML = renderTaskCard(t, dateStr);
+  render();
+  try {
+    await gasPost({
+      action: 'saveLog',
+      data: {
+        key: logKey(taskId, dateStr),
+        taskId, taskTh: taskName(t), taskEn: taskName(t),
+        cat: t.kind==='sp' ? L().spShort : 'PM', freq: t.freqM, machine: t.unit.id,
+        status, inspector, comment, severity, abDetail, driveUrls: photos,
+      }
+    });
+    showToast(L().saved);
+  } catch(e){
+    showSyncError(e); // ⚠️ บันทึกไว้ในเครื่องแล้ว แต่ส่งเข้า Sheet ไม่สำเร็จ — จะไม่เห็นในเครื่องอื่นจนกว่าจะลองใหม่
+  }
+}
+function enterEdit(taskId, dateStr){
+  LOG[logKey(taskId,dateStr)]._editing = true;
+  const t = TASKS.find(x=>x.id===taskId);
+  document.getElementById(`card-${taskId}-${dateStr}`).outerHTML = renderTaskCard(t, dateStr);
+  delete LOG[logKey(taskId,dateStr)]._editing;
+}
+
+// ============ ADMIN: quick-add task (from day modal) ============
+let qaPickerY = null, qaPickerM = null, qaPickedDay = null, qaSessionIds = [];
+
+function toggleQuickAdd(dateStr){
+  const container = document.getElementById('quickAddForm');
+  if (!container) return;
+  if (container.innerHTML){ container.innerHTML = ''; return; }
+
+  const [y,m,d] = dateStr.split('-').map(Number);
+
+  if (!adminUnlocked){
+    const l = L();
+    container.innerHTML = `
+      <div class="qa-box" style="text-align:center;">
+        <div style="font-size:20px;margin-bottom:6px;">🔒</div>
+        <div style="font-size:12px;font-weight:700;margin-bottom:10px;">${l.requireLogin}</div>
+        <input id="qa-pin" type="password" maxlength="6" placeholder="PIN" class="admin-pin-input" style="width:120px;font-size:16px;letter-spacing:6px;">
+        <div style="display:flex;gap:8px;justify-content:center;margin-top:10px;">
+          <button class="admin-btn primary" onclick="checkQuickAddPin('${dateStr}')">${l.pinLogin}</button>
+          <button class="admin-btn ghost" onclick="document.getElementById('quickAddForm').innerHTML=''">${l.pinCancel}</button>
+        </div>
+        <div id="qa-pin-err" style="color:var(--ng);font-size:11px;margin-top:6px;display:none;">${l.pinWrong}</div>
+      </div>`;
+    const inp = document.getElementById('qa-pin');
+    inp.addEventListener('keydown', e => { if (e.key==='Enter') checkQuickAddPin(dateStr); });
+    inp.focus();
+    return;
+  }
+
+  qaPickerY = y; qaPickerM = m-1; qaPickedDay = d; qaSessionIds = [];
+  renderQuickAddForm(container);
+}
+
+function checkQuickAddPin(dateStr){
+  const pin = document.getElementById('qa-pin')?.value;
+  if (pin === getAdminPin()){
+    adminUnlocked = true;
+    const container = document.getElementById('quickAddForm');
+    if (!container) return;
+    const [y,m,d] = dateStr.split('-').map(Number);
+    qaPickerY = y; qaPickerM = m-1; qaPickedDay = d; qaSessionIds = [];
+    renderQuickAddForm(container);
+  } else {
+    document.getElementById('qa-pin-err').style.display = 'block';
+    document.getElementById('qa-pin').value = '';
+    document.getElementById('qa-pin').focus();
+  }
+}
+
+function renderQuickAddForm(container){
+  const l = L();
+  container.innerHTML = `
+    <div class="qa-box">
+      <div class="qa-title">${l.quickAddTitle}</div>
+      <div id="qa-added-list"></div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <input id="qa-th" class="qa-field" placeholder="${l.qaThPh}">
+        <input id="qa-en" class="qa-field" placeholder="${l.qaEnPh}">
+        <input id="qa-method" class="qa-field" placeholder="${l.qaMethodPh}">
+        <div>
+          <div style="font-size:10px;font-weight:700;color:var(--muted);margin-bottom:4px;">${l.qaFreqLabel}</div>
+          <select id="qa-freq" class="qa-field">
+            <option value="1">1M</option>
+            <option value="2">2M</option>
+            <option value="3" selected>3M</option>
+            <option value="4">4M</option>
+            <option value="6">6M</option>
+          </select>
+        </div>
+        <div>
+          <div style="font-size:10px;font-weight:700;color:var(--muted);margin-bottom:4px;">${l.qaUnitLabel}</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            ${UNITS.map(u=>`
+              <label class="qa-unit-check">
+                <input type="checkbox" id="qa-${u.id}" checked>
+                <span style="background:${u.color};color:#fff;font-size:10px;font-weight:700;padding:2px 10px;border-radius:10px;">${unitLabel(u)}</span>
+              </label>`).join('')}
+          </div>
+        </div>
+        <div style="font-size:10px;font-weight:700;color:var(--muted);margin-bottom:2px;">${l.qaPickDate}</div>
+        <div id="qa-mini-cal" style="background:var(--surface);border-radius:10px;border:1px solid var(--border);padding:10px;">
+          ${renderMiniCal()}
+        </div>
+        <div id="qa-day-display" style="font-size:11px;font-weight:700;color:var(--accent);text-align:center;min-height:18px;">${l.qaDateDisplay(qaPickedDay, l.months[qaPickerM], lang==='th'?qaPickerY+543:qaPickerY)}</div>
+        <div style="display:flex;gap:8px;">
+          <button class="admin-btn ghost" style="flex:1" onclick="saveQuickTask(true)">${l.qaSaveMore}</button>
+          <button class="admin-btn primary" style="flex:1" onclick="saveQuickTask(false)">${l.qaSaveClose}</button>
+        </div>
+      </div>
+    </div>`;
+  renderQASessionList();
+  document.getElementById('qa-th').focus();
+}
+
+function renderMiniCal(){
+  const l = L();
+  const fd = new Date(qaPickerY, qaPickerM, 1).getDay();
+  const dim = new Date(qaPickerY, qaPickerM+1, 0).getDate();
+  const now = new Date();
+  let html = `<div class="mini-cal-header">
+      <button class="mini-cal-nav" onclick="miniCalNav(-1)">‹</button>
+      <span class="mini-cal-title">${l.months[qaPickerM]} ${lang==='th'?qaPickerY+543:qaPickerY}</span>
+      <button class="mini-cal-nav" onclick="miniCalNav(1)">›</button>
+    </div>
+    <div class="mini-cal-grid">`;
+  l.dow.forEach(d=>{ html += `<div class="mini-cal-dh">${d}</div>`; });
+  for (let i=0;i<fd;i++) html += `<div class="mini-cal-day empty"></div>`;
+  for (let d=1; d<=dim; d++){
+    const dow = new Date(qaPickerY, qaPickerM, d).getDay();
+    const isToday = d===now.getDate() && qaPickerM===now.getMonth() && qaPickerY===now.getFullYear();
+    const isSelected = d === qaPickedDay;
+    const isSun = dow === 0;
+    let cls = 'mini-cal-day';
+    if (isSelected) cls += ' selected';
+    if (isToday && !isSelected) cls += ' today-mark';
+    const style = isSun ? 'opacity:.35;cursor:not-allowed;color:var(--ng);' : '';
+    const onclick = isSun ? '' : `onclick="miniCalPick(${d})"`;
+    html += `<div class="${cls}" style="${style}" ${onclick}>${d}</div>`;
+  }
+  html += `</div>`;
+  return html;
+}
+function miniCalNav(dir){
+  qaPickerM += dir;
+  if (qaPickerM<0){ qaPickerM=11; qaPickerY--; }
+  if (qaPickerM>11){ qaPickerM=0; qaPickerY++; }
+  const el = document.getElementById('qa-mini-cal');
+  if (el) el.innerHTML = renderMiniCal();
+}
+function miniCalPick(d){
+  qaPickedDay = d;
+  const el = document.getElementById('qa-mini-cal');
+  if (el) el.innerHTML = renderMiniCal();
+  const disp = document.getElementById('qa-day-display');
+  if (disp) disp.textContent = L().qaDateDisplay(d, L().months[qaPickerM], lang==='th'?qaPickerY+543:qaPickerY);
+}
+
+function renderQASessionList(){
+  const el = document.getElementById('qa-added-list');
+  if (!el) return;
+  const sessionTasks = TASKS.filter(t => qaSessionIds.includes(t.id));
+  if (!sessionTasks.length){ el.innerHTML=''; return; }
+  const l = L();
+  let html = `<div style="margin-bottom:10px;">
+    <div style="font-size:10px;font-weight:700;color:var(--muted);margin-bottom:6px;">${l.qaSessionLabel(sessionTasks.length)}</div>`;
+  sessionTasks.forEach(t => {
+    html += `<div class="qa-added-row">
+      <div style="width:4px;height:32px;border-radius:2px;background:${t.unit.color};flex-shrink:0;"></div>
+      <div style="flex:1;min-width:0;">
+        <div class="qa-added-name">${taskName(t)}</div>
+        <div class="qa-added-sub">
+          <span style="background:${t.unit.color};color:#fff;padding:1px 6px;border-radius:6px;font-weight:700;">${unitLabel(t.unit)}</span>
+          · ${t.freqM}M
+        </div>
+      </div>
+      <button class="qa-mini-btn del" onclick="qaDeleteTask('${t.id}')">🗑️</button>
+    </div>`;
+  });
+  html += `</div><hr style="border:none;border-top:1px solid var(--border);margin:8px 0;">`;
+  el.innerHTML = html;
+}
+function qaDeleteTask(id){
+  const idx = TASKS.findIndex(t=>t.id===id);
+  if (idx>-1) TASKS.splice(idx,1);
+  qaSessionIds = qaSessionIds.filter(i=>i!==id);
+  saveCustomTasksLS();
+  renderQASessionList();
+  render();
+}
+
+function saveQuickTask(addAnother){
+  const l = L();
+  const th = document.getElementById('qa-th')?.value?.trim();
+  const en = document.getElementById('qa-en')?.value?.trim();
+  const method = document.getElementById('qa-method')?.value?.trim() || '';
+  const freqM = parseInt(document.getElementById('qa-freq')?.value) || 3;
+  const selectedUnits = UNITS.filter(u=>document.getElementById(`qa-${u.id}`)?.checked);
+
+  if (!th || !en || !qaPickedDay || selectedUnits.length===0){
+    showToast('⚠️ ' + l.qaValidate); return;
+  }
+
+  selectedUnits.forEach(u => {
+    const newId = `custom-${Date.now()}-${Math.random().toString(36).slice(2,6)}-${u.id.toLowerCase()}`;
+    qaSessionIds.push(newId);
+    TASKS.push({
+      id: newId, unit: u, eq: null, kind:'pm', freqM,
+      install: new Date(qaPickerY, qaPickerM, qaPickedDay),
+      isCustom: true,
+      overrideName: { th, en, my:en, zh:en },
+      overrideMethod: { th:method, en:method, my:method, zh:method },
+    });
+    gasPost({
+      action: 'saveCustomTask',
+      data: {
+        id: newId, th, en, cat:'PM', freq: freqM, machine: u.id,
+        day: new Date(qaPickerY, qaPickerM, qaPickedDay).toISOString(), std_th: method,
+      }
+    }).catch(showSyncError);
+  });
+
+  saveCustomTasksLS();
+  showToast(l.qaToast(qaPickedDay, l.months[qaPickerM], lang==='th'?qaPickerY+543:qaPickerY, selectedUnits.map(u=>unitLabel(u)).join(', ')));
+  render();
+
+  if (addAnother){
+    document.getElementById('qa-th').value = '';
+    document.getElementById('qa-en').value = '';
+    document.getElementById('qa-method').value = '';
+    UNITS.forEach(u => { const el=document.getElementById(`qa-${u.id}`); if (el) el.checked = true; });
+    renderQASessionList();
+    document.getElementById('qa-th').focus();
+  } else {
+    cy = qaPickerY; cm = qaPickerM;
+    closeModal();
+    render();
+  }
+}
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+function exportCSV(){
+  let rows = [['ตู้อบ','อุปกรณ์','ประเภท','วันครบกำหนด','สถานะที่บันทึก','ผู้ตรวจ','หมายเหตุ']];
+  filteredTasks().forEach(t => {
+    occurrencesInMonth(t, cy, cm).forEach(d => {
+      const log = LOG[logKey(t.id, dstr(d))];
+      rows.push([unitLabel(t.unit), taskName(t), t.kind==='sp'?L().spShort:'PM', fmtDate(d), log?log.status:'', log?log.inspector||'':'', log?(log.comment||'').replace(/\n/g,' '):'']);
+    });
+  });
+  const csv = rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob(['\uFEFF'+csv], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `oven_pm_${MONTHS_TH[cm]}_${cy+543}.csv`; a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ================= ADMIN MODE =================
+const ADMIN_PIN_DEFAULT = '000';
+const ADMIN_PIN_LS_KEY = 'oven_admin_pin';
+let adminUnlocked = false; // session-only, resets on reload (PIN itself persists)
+
+function getAdminPin(){
+  try { return localStorage.getItem(ADMIN_PIN_LS_KEY) || ADMIN_PIN_DEFAULT; }
+  catch(e){ return ADMIN_PIN_DEFAULT; }
+}
+function saveAdminPin(pin){
+  try { localStorage.setItem(ADMIN_PIN_LS_KEY, pin); } catch(e){ console.error('PIN save failed', e); }
+}
+
+function openAdmin(){
+  if (adminUnlocked){ setView('admin'); return; }
+  const l = L();
+  const overlay = document.createElement('div');
+  overlay.className = 'admin-overlay';
+  overlay.id = 'pinOverlay';
+  overlay.innerHTML = `
+    <div class="admin-modal" style="text-align:center;">
+      <div style="font-size:28px;margin-bottom:8px;">🔒</div>
+      <div style="font-weight:800;font-size:14px;margin-bottom:4px;">${l.adminTitle}</div>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:14px;">${l.pinTitle}</div>
+      <div class="admin-pin-box">
+        <input class="admin-pin-input" id="pinInput" type="password" maxlength="6" placeholder="••••" autofocus>
+        <div style="display:flex;gap:8px;margin-top:4px;width:100%;">
+          <button class="admin-btn primary" style="flex:1" onclick="checkAdminPin()">${l.pinLogin}</button>
+          <button class="admin-btn ghost" style="flex:1" onclick="document.getElementById('pinOverlay').remove()">${l.pinCancel}</button>
+        </div>
+        <div id="pinErr" style="color:var(--ng);font-size:11px;margin-top:6px;display:none;">${l.pinWrong}</div>
+      </div>
+    </div>`;
+  document.body.appendChild(overlay);
+  overlay.addEventListener('click', e => { if (e.target === overlay) overlay.remove(); });
+  const inp = document.getElementById('pinInput');
+  inp.addEventListener('keydown', e => { if (e.key==='Enter') checkAdminPin(); });
+  inp.focus();
+}
+
+function checkAdminPin(){
+  const pin = document.getElementById('pinInput')?.value;
+  if (pin === getAdminPin()){
+    adminUnlocked = true;
+    document.getElementById('pinOverlay')?.remove();
+    setView('admin');
+  } else {
+    document.getElementById('pinErr').style.display = 'block';
+    document.getElementById('pinInput').value = '';
+    document.getElementById('pinInput').focus();
+  }
+}
+
+function renderAdminPage(){
+  const l = L();
+  const html = `<div class="admin-page">
+    <div class="admin-page-head">
+      <div class="admin-page-title">${l.adminTitle}</div>
+      <button class="admin-btn ghost" onclick="setView('dash')">${l.adminClose}</button>
+    </div>
+    <div class="admin-section">
+      <h3>${l.pinChangeTitle}</h3>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <input id="newPinInput" type="password" placeholder="${l.pinNewPlaceholder}" class="finput" style="width:200px;margin-bottom:0;">
+        <button class="admin-btn primary" onclick="changeAdminPin()">${l.pinSave}</button>
+      </div>
+      <div class="admin-hint">${l.pinHint}</div>
+    </div>
+  </div>`;
+  document.getElementById('viewRoot').innerHTML = html;
+}
+
+function changeAdminPin(){
+  const l = L();
+  const p = document.getElementById('newPinInput')?.value?.trim();
+  if (!p || p.length < 4){ showToast(l.pinSaveErr); return; }
+  saveAdminPin(p);
+  document.getElementById('newPinInput').value = '';
+  showToast(l.pinSaved);
+}
+
+// ================= RENDER =================
+function render(){
+  updateMonthLabel();
+  if (view==='admin') renderAdminPage();
+  else if (view==='dash') renderDash();
+  else renderCal();
+}
+buildLangSwitcher();
+buildUnitFilters();
+buildFreqFilters();
+render();
+syncFromServer().catch(()=>{});
+</script>
+</body>
+</html>
